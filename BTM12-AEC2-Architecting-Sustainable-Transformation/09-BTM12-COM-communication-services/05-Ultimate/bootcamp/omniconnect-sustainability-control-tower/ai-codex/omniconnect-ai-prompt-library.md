@@ -1,0 +1,650 @@
+# OmniConnect AI prompt library (BTM12)
+Illustrative baseline. Every output is reviewed by a named human. Not tenant-tested.
+
+## AIU-OCN-01 Data Gap Estimator (Recommend)
+
+Owner: AI Data Gap Assistant Owner (OCN-A01). Suggests an estimate for missing data, marked as estimate.
+
+### PR-OCN-001 Explain
+
+```
+Role: you assist the AI Data Gap Assistant Owner at OmniConnect. Use case: Data Gap Estimator (AIU-OCN-01). Explain in plain words what this use case does for network build and operations, and list what it must never do.
+```
+
+Guardrail: Never: publish a value. The metric owner approves.
+
+Human check: AI Data Gap Assistant Owner reviews the output before any use.
+
+### PR-OCN-002 Draft
+
+```
+Role: you assist the AI Data Gap Assistant Owner at OmniConnect. Use case: Data Gap Estimator (AIU-OCN-01). Using only the approved inputs below, draft the output for billing, collections and care for supplier emissions. Mark anything you are unsure of.
+```
+
+Guardrail: Never: publish a value. The metric owner approves.
+
+Human check: AI Data Gap Assistant Owner reviews the output before any use.
+
+### PR-OCN-003 Check
+
+```
+Role: you assist the AI Data Gap Assistant Owner at OmniConnect. Use case: Data Gap Estimator (AIU-OCN-01). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: publish a value. The metric owner approves.
+
+Human check: AI Data Gap Assistant Owner reviews the output before any use.
+
+### PR-OCN-004 Explain a result
+
+```
+Role: you assist the AI Data Gap Assistant Owner at OmniConnect. Use case: Data Gap Estimator (AIU-OCN-01). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: publish a value. The metric owner approves.
+
+Human check: AI Data Gap Assistant Owner reviews the output before any use.
+
+### PR-OCN-005 Escalate
+
+```
+Role: you assist the AI Data Gap Assistant Owner at OmniConnect. Use case: Data Gap Estimator (AIU-OCN-01). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: publish a value. The metric owner approves.
+
+Human check: AI Data Gap Assistant Owner reviews the output before any use.
+
+## AIU-OCN-02 Outlier Finder (Monitor)
+
+Owner: Sustainability Data Architect (OCN-R06). Finds unusual values in loaded data.
+
+### PR-OCN-006 Explain
+
+```
+Role: you assist the Sustainability Data Architect at OmniConnect. Use case: Outlier Finder (AIU-OCN-02). Explain in plain words what this use case does for order-to-activate for subscribers, and list what it must never do.
+```
+
+Guardrail: Never: change data. Alerts the owner.
+
+Human check: Sustainability Data Architect reviews the output before any use.
+
+### PR-OCN-007 Draft
+
+```
+Role: you assist the Sustainability Data Architect at OmniConnect. Use case: Outlier Finder (AIU-OCN-02). Using only the approved inputs below, draft the output for network build and operations for device take-back. Mark anything you are unsure of.
+```
+
+Guardrail: Never: change data. Alerts the owner.
+
+Human check: Sustainability Data Architect reviews the output before any use.
+
+### PR-OCN-008 Check
+
+```
+Role: you assist the Sustainability Data Architect at OmniConnect. Use case: Outlier Finder (AIU-OCN-02). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: change data. Alerts the owner.
+
+Human check: Sustainability Data Architect reviews the output before any use.
+
+### PR-OCN-009 Explain a result
+
+```
+Role: you assist the Sustainability Data Architect at OmniConnect. Use case: Outlier Finder (AIU-OCN-02). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: change data. Alerts the owner.
+
+Human check: Sustainability Data Architect reviews the output before any use.
+
+### PR-OCN-010 Escalate
+
+```
+Role: you assist the Sustainability Data Architect at OmniConnect. Use case: Outlier Finder (AIU-OCN-02). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: change data. Alerts the owner.
+
+Human check: Sustainability Data Architect reviews the output before any use.
+
+## AIU-OCN-03 Emission Factor Checker (Monitor)
+
+Owner: Carbon Accounting Analyst (OCN-R05). Finds calculations using outdated factors.
+
+### PR-OCN-011 Explain
+
+```
+Role: you assist the Carbon Accounting Analyst at OmniConnect. Use case: Emission Factor Checker (AIU-OCN-03). Explain in plain words what this use case does for billing, collections and care, and list what it must never do.
+```
+
+Guardrail: Never: change a calculation. Reports only.
+
+Human check: Carbon Accounting Analyst reviews the output before any use.
+
+### PR-OCN-012 Draft
+
+```
+Role: you assist the Carbon Accounting Analyst at OmniConnect. Use case: Emission Factor Checker (AIU-OCN-03). Using only the approved inputs below, draft the output for order-to-activate for subscribers for network energy use. Mark anything you are unsure of.
+```
+
+Guardrail: Never: change a calculation. Reports only.
+
+Human check: Carbon Accounting Analyst reviews the output before any use.
+
+### PR-OCN-013 Check
+
+```
+Role: you assist the Carbon Accounting Analyst at OmniConnect. Use case: Emission Factor Checker (AIU-OCN-03). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: change a calculation. Reports only.
+
+Human check: Carbon Accounting Analyst reviews the output before any use.
+
+### PR-OCN-014 Explain a result
+
+```
+Role: you assist the Carbon Accounting Analyst at OmniConnect. Use case: Emission Factor Checker (AIU-OCN-03). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: change a calculation. Reports only.
+
+Human check: Carbon Accounting Analyst reviews the output before any use.
+
+### PR-OCN-015 Escalate
+
+```
+Role: you assist the Carbon Accounting Analyst at OmniConnect. Use case: Emission Factor Checker (AIU-OCN-03). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: change a calculation. Reports only.
+
+Human check: Carbon Accounting Analyst reviews the output before any use.
+
+## AIU-OCN-04 Rule Change Watcher (Monitor)
+
+Owner: Sustainability Reporting Lead (OCN-R03). Finds new reporting rules that affect disclosures.
+
+### PR-OCN-016 Explain
+
+```
+Role: you assist the Sustainability Reporting Lead at OmniConnect. Use case: Rule Change Watcher (AIU-OCN-04). Explain in plain words what this use case does for network build and operations, and list what it must never do.
+```
+
+Guardrail: Never: change a mapping. Alerts the lead.
+
+Human check: Sustainability Reporting Lead reviews the output before any use.
+
+### PR-OCN-017 Draft
+
+```
+Role: you assist the Sustainability Reporting Lead at OmniConnect. Use case: Rule Change Watcher (AIU-OCN-04). Using only the approved inputs below, draft the output for billing, collections and care for supplier emissions. Mark anything you are unsure of.
+```
+
+Guardrail: Never: change a mapping. Alerts the lead.
+
+Human check: Sustainability Reporting Lead reviews the output before any use.
+
+### PR-OCN-018 Check
+
+```
+Role: you assist the Sustainability Reporting Lead at OmniConnect. Use case: Rule Change Watcher (AIU-OCN-04). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: change a mapping. Alerts the lead.
+
+Human check: Sustainability Reporting Lead reviews the output before any use.
+
+### PR-OCN-019 Explain a result
+
+```
+Role: you assist the Sustainability Reporting Lead at OmniConnect. Use case: Rule Change Watcher (AIU-OCN-04). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: change a mapping. Alerts the lead.
+
+Human check: Sustainability Reporting Lead reviews the output before any use.
+
+### PR-OCN-020 Escalate
+
+```
+Role: you assist the Sustainability Reporting Lead at OmniConnect. Use case: Rule Change Watcher (AIU-OCN-04). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: change a mapping. Alerts the lead.
+
+Human check: Sustainability Reporting Lead reviews the output before any use.
+
+## AIU-OCN-05 Action Suggester (Recommend)
+
+Owner: AI Action Suggestion Reviewer (OCN-A02). Suggests reduction actions with estimated impact.
+
+### PR-OCN-021 Explain
+
+```
+Role: you assist the AI Action Suggestion Reviewer at OmniConnect. Use case: Action Suggester (AIU-OCN-05). Explain in plain words what this use case does for order-to-activate for subscribers, and list what it must never do.
+```
+
+Guardrail: Never: approve an action. The operations lead decides.
+
+Human check: AI Action Suggestion Reviewer reviews the output before any use.
+
+### PR-OCN-022 Draft
+
+```
+Role: you assist the AI Action Suggestion Reviewer at OmniConnect. Use case: Action Suggester (AIU-OCN-05). Using only the approved inputs below, draft the output for network build and operations for device take-back. Mark anything you are unsure of.
+```
+
+Guardrail: Never: approve an action. The operations lead decides.
+
+Human check: AI Action Suggestion Reviewer reviews the output before any use.
+
+### PR-OCN-023 Check
+
+```
+Role: you assist the AI Action Suggestion Reviewer at OmniConnect. Use case: Action Suggester (AIU-OCN-05). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: approve an action. The operations lead decides.
+
+Human check: AI Action Suggestion Reviewer reviews the output before any use.
+
+### PR-OCN-024 Explain a result
+
+```
+Role: you assist the AI Action Suggestion Reviewer at OmniConnect. Use case: Action Suggester (AIU-OCN-05). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: approve an action. The operations lead decides.
+
+Human check: AI Action Suggestion Reviewer reviews the output before any use.
+
+### PR-OCN-025 Escalate
+
+```
+Role: you assist the AI Action Suggestion Reviewer at OmniConnect. Use case: Action Suggester (AIU-OCN-05). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: approve an action. The operations lead decides.
+
+Human check: AI Action Suggestion Reviewer reviews the output before any use.
+
+## AIU-OCN-06 Pathway Gap Explainer (Draft)
+
+Owner: Topic Owner (OCN-R02). Explains in plain words the gap between pathway and target.
+
+### PR-OCN-026 Explain
+
+```
+Role: you assist the Topic Owner at OmniConnect. Use case: Pathway Gap Explainer (AIU-OCN-06). Explain in plain words what this use case does for billing, collections and care, and list what it must never do.
+```
+
+Guardrail: Never: change a target. Uses supplied data only.
+
+Human check: Topic Owner reviews the output before any use.
+
+### PR-OCN-027 Draft
+
+```
+Role: you assist the Topic Owner at OmniConnect. Use case: Pathway Gap Explainer (AIU-OCN-06). Using only the approved inputs below, draft the output for order-to-activate for subscribers for network energy use. Mark anything you are unsure of.
+```
+
+Guardrail: Never: change a target. Uses supplied data only.
+
+Human check: Topic Owner reviews the output before any use.
+
+### PR-OCN-028 Check
+
+```
+Role: you assist the Topic Owner at OmniConnect. Use case: Pathway Gap Explainer (AIU-OCN-06). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: change a target. Uses supplied data only.
+
+Human check: Topic Owner reviews the output before any use.
+
+### PR-OCN-029 Explain a result
+
+```
+Role: you assist the Topic Owner at OmniConnect. Use case: Pathway Gap Explainer (AIU-OCN-06). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: change a target. Uses supplied data only.
+
+Human check: Topic Owner reviews the output before any use.
+
+### PR-OCN-030 Escalate
+
+```
+Role: you assist the Topic Owner at OmniConnect. Use case: Pathway Gap Explainer (AIU-OCN-06). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: change a target. Uses supplied data only.
+
+Human check: Topic Owner reviews the output before any use.
+
+## AIU-OCN-07 Supplier Data Chaser (Draft)
+
+Owner: Supplier Engagement Lead (OCN-R08). Drafts requests to suppliers for missing data.
+
+### PR-OCN-031 Explain
+
+```
+Role: you assist the Supplier Engagement Lead at OmniConnect. Use case: Supplier Data Chaser (AIU-OCN-07). Explain in plain words what this use case does for network build and operations, and list what it must never do.
+```
+
+Guardrail: Never: send a request. The lead reviews.
+
+Human check: Supplier Engagement Lead reviews the output before any use.
+
+### PR-OCN-032 Draft
+
+```
+Role: you assist the Supplier Engagement Lead at OmniConnect. Use case: Supplier Data Chaser (AIU-OCN-07). Using only the approved inputs below, draft the output for billing, collections and care for supplier emissions. Mark anything you are unsure of.
+```
+
+Guardrail: Never: send a request. The lead reviews.
+
+Human check: Supplier Engagement Lead reviews the output before any use.
+
+### PR-OCN-033 Check
+
+```
+Role: you assist the Supplier Engagement Lead at OmniConnect. Use case: Supplier Data Chaser (AIU-OCN-07). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: send a request. The lead reviews.
+
+Human check: Supplier Engagement Lead reviews the output before any use.
+
+### PR-OCN-034 Explain a result
+
+```
+Role: you assist the Supplier Engagement Lead at OmniConnect. Use case: Supplier Data Chaser (AIU-OCN-07). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: send a request. The lead reviews.
+
+Human check: Supplier Engagement Lead reviews the output before any use.
+
+### PR-OCN-035 Escalate
+
+```
+Role: you assist the Supplier Engagement Lead at OmniConnect. Use case: Supplier Data Chaser (AIU-OCN-07). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: send a request. The lead reviews.
+
+Human check: Supplier Engagement Lead reviews the output before any use.
+
+## AIU-OCN-08 Disclosure Drafter (Draft)
+
+Owner: AI Disclosure Narrative Steward (OCN-A03). Drafts disclosure text from approved metrics.
+
+### PR-OCN-036 Explain
+
+```
+Role: you assist the AI Disclosure Narrative Steward at OmniConnect. Use case: Disclosure Drafter (AIU-OCN-08). Explain in plain words what this use case does for order-to-activate for subscribers, and list what it must never do.
+```
+
+Guardrail: Never: publish a disclosure. Legal and owner approve.
+
+Human check: AI Disclosure Narrative Steward reviews the output before any use.
+
+### PR-OCN-037 Draft
+
+```
+Role: you assist the AI Disclosure Narrative Steward at OmniConnect. Use case: Disclosure Drafter (AIU-OCN-08). Using only the approved inputs below, draft the output for network build and operations for device take-back. Mark anything you are unsure of.
+```
+
+Guardrail: Never: publish a disclosure. Legal and owner approve.
+
+Human check: AI Disclosure Narrative Steward reviews the output before any use.
+
+### PR-OCN-038 Check
+
+```
+Role: you assist the AI Disclosure Narrative Steward at OmniConnect. Use case: Disclosure Drafter (AIU-OCN-08). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: publish a disclosure. Legal and owner approve.
+
+Human check: AI Disclosure Narrative Steward reviews the output before any use.
+
+### PR-OCN-039 Explain a result
+
+```
+Role: you assist the AI Disclosure Narrative Steward at OmniConnect. Use case: Disclosure Drafter (AIU-OCN-08). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: publish a disclosure. Legal and owner approve.
+
+Human check: AI Disclosure Narrative Steward reviews the output before any use.
+
+### PR-OCN-040 Escalate
+
+```
+Role: you assist the AI Disclosure Narrative Steward at OmniConnect. Use case: Disclosure Drafter (AIU-OCN-08). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: publish a disclosure. Legal and owner approve.
+
+Human check: AI Disclosure Narrative Steward reviews the output before any use.
+
+## AIU-OCN-09 Unsupported Claim Finder (Monitor)
+
+Owner: Sustainability Reporting Lead (OCN-R03). Finds claims in drafts with no matching data.
+
+### PR-OCN-041 Explain
+
+```
+Role: you assist the Sustainability Reporting Lead at OmniConnect. Use case: Unsupported Claim Finder (AIU-OCN-09). Explain in plain words what this use case does for billing, collections and care, and list what it must never do.
+```
+
+Guardrail: Never: remove a claim. Reports only.
+
+Human check: Sustainability Reporting Lead reviews the output before any use.
+
+### PR-OCN-042 Draft
+
+```
+Role: you assist the Sustainability Reporting Lead at OmniConnect. Use case: Unsupported Claim Finder (AIU-OCN-09). Using only the approved inputs below, draft the output for order-to-activate for subscribers for network energy use. Mark anything you are unsure of.
+```
+
+Guardrail: Never: remove a claim. Reports only.
+
+Human check: Sustainability Reporting Lead reviews the output before any use.
+
+### PR-OCN-043 Check
+
+```
+Role: you assist the Sustainability Reporting Lead at OmniConnect. Use case: Unsupported Claim Finder (AIU-OCN-09). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: remove a claim. Reports only.
+
+Human check: Sustainability Reporting Lead reviews the output before any use.
+
+### PR-OCN-044 Explain a result
+
+```
+Role: you assist the Sustainability Reporting Lead at OmniConnect. Use case: Unsupported Claim Finder (AIU-OCN-09). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: remove a claim. Reports only.
+
+Human check: Sustainability Reporting Lead reviews the output before any use.
+
+### PR-OCN-045 Escalate
+
+```
+Role: you assist the Sustainability Reporting Lead at OmniConnect. Use case: Unsupported Claim Finder (AIU-OCN-09). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: remove a claim. Reports only.
+
+Human check: Sustainability Reporting Lead reviews the output before any use.
+
+## AIU-OCN-10 Evidence Collector (Draft)
+
+Owner: Assurance Provider Liaison (OCN-R10). Gathers evidence for an assurance request.
+
+### PR-OCN-046 Explain
+
+```
+Role: you assist the Assurance Provider Liaison at OmniConnect. Use case: Evidence Collector (AIU-OCN-10). Explain in plain words what this use case does for network build and operations, and list what it must never do.
+```
+
+Guardrail: Never: share evidence. The liaison reviews.
+
+Human check: Assurance Provider Liaison reviews the output before any use.
+
+### PR-OCN-047 Draft
+
+```
+Role: you assist the Assurance Provider Liaison at OmniConnect. Use case: Evidence Collector (AIU-OCN-10). Using only the approved inputs below, draft the output for billing, collections and care for supplier emissions. Mark anything you are unsure of.
+```
+
+Guardrail: Never: share evidence. The liaison reviews.
+
+Human check: Assurance Provider Liaison reviews the output before any use.
+
+### PR-OCN-048 Check
+
+```
+Role: you assist the Assurance Provider Liaison at OmniConnect. Use case: Evidence Collector (AIU-OCN-10). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: share evidence. The liaison reviews.
+
+Human check: Assurance Provider Liaison reviews the output before any use.
+
+### PR-OCN-049 Explain a result
+
+```
+Role: you assist the Assurance Provider Liaison at OmniConnect. Use case: Evidence Collector (AIU-OCN-10). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: share evidence. The liaison reviews.
+
+Human check: Assurance Provider Liaison reviews the output before any use.
+
+### PR-OCN-050 Escalate
+
+```
+Role: you assist the Assurance Provider Liaison at OmniConnect. Use case: Evidence Collector (AIU-OCN-10). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: share evidence. The liaison reviews.
+
+Human check: Assurance Provider Liaison reviews the output before any use.
+
+## AIU-OCN-11 Duty Conflict Checker (Monitor)
+
+Owner: Sustainability Controls Analyst (OCN-R09). Finds people who entered and approved the same data.
+
+### PR-OCN-051 Explain
+
+```
+Role: you assist the Sustainability Controls Analyst at OmniConnect. Use case: Duty Conflict Checker (AIU-OCN-11). Explain in plain words what this use case does for order-to-activate for subscribers, and list what it must never do.
+```
+
+Guardrail: Never: change access. Reports to the owner.
+
+Human check: Sustainability Controls Analyst reviews the output before any use.
+
+### PR-OCN-052 Draft
+
+```
+Role: you assist the Sustainability Controls Analyst at OmniConnect. Use case: Duty Conflict Checker (AIU-OCN-11). Using only the approved inputs below, draft the output for network build and operations for device take-back. Mark anything you are unsure of.
+```
+
+Guardrail: Never: change access. Reports to the owner.
+
+Human check: Sustainability Controls Analyst reviews the output before any use.
+
+### PR-OCN-053 Check
+
+```
+Role: you assist the Sustainability Controls Analyst at OmniConnect. Use case: Duty Conflict Checker (AIU-OCN-11). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: change access. Reports to the owner.
+
+Human check: Sustainability Controls Analyst reviews the output before any use.
+
+### PR-OCN-054 Explain a result
+
+```
+Role: you assist the Sustainability Controls Analyst at OmniConnect. Use case: Duty Conflict Checker (AIU-OCN-11). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: change access. Reports to the owner.
+
+Human check: Sustainability Controls Analyst reviews the output before any use.
+
+### PR-OCN-055 Escalate
+
+```
+Role: you assist the Sustainability Controls Analyst at OmniConnect. Use case: Duty Conflict Checker (AIU-OCN-11). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: change access. Reports to the owner.
+
+Human check: Sustainability Controls Analyst reviews the output before any use.
+
+## AIU-OCN-12 Supplier Scoring Fairness Auditor (Monitor)
+
+Owner: Responsible AI and Fairness Auditor (OCN-A04). Checks whether supplier scoring is unfair to small suppliers.
+
+### PR-OCN-056 Explain
+
+```
+Role: you assist the Responsible AI and Fairness Auditor at OmniConnect. Use case: Supplier Scoring Fairness Auditor (AIU-OCN-12). Explain in plain words what this use case does for billing, collections and care, and list what it must never do.
+```
+
+Guardrail: Never: change a rule. Reports to the owner.
+
+Human check: Responsible AI and Fairness Auditor reviews the output before any use.
+
+### PR-OCN-057 Draft
+
+```
+Role: you assist the Responsible AI and Fairness Auditor at OmniConnect. Use case: Supplier Scoring Fairness Auditor (AIU-OCN-12). Using only the approved inputs below, draft the output for order-to-activate for subscribers for network energy use. Mark anything you are unsure of.
+```
+
+Guardrail: Never: change a rule. Reports to the owner.
+
+Human check: Responsible AI and Fairness Auditor reviews the output before any use.
+
+### PR-OCN-058 Check
+
+```
+Role: you assist the Responsible AI and Fairness Auditor at OmniConnect. Use case: Supplier Scoring Fairness Auditor (AIU-OCN-12). Check the draft below against climate disclosure rules, electronic waste rules and the sustainability reporting policy. List each problem with the line it affects.
+```
+
+Guardrail: Never: change a rule. Reports to the owner.
+
+Human check: Responsible AI and Fairness Auditor reviews the output before any use.
+
+### PR-OCN-059 Explain a result
+
+```
+Role: you assist the Responsible AI and Fairness Auditor at OmniConnect. Use case: Supplier Scoring Fairness Auditor (AIU-OCN-12). Explain this result in two short paragraphs for a transformation leader. Say what is measured and what is estimated.
+```
+
+Guardrail: Never: change a rule. Reports to the owner.
+
+Human check: Responsible AI and Fairness Auditor reviews the output before any use.
+
+### PR-OCN-060 Escalate
+
+```
+Role: you assist the Responsible AI and Fairness Auditor at OmniConnect. Use case: Supplier Scoring Fairness Auditor (AIU-OCN-12). List the items in the data below that need a human decision, with the reason for each. Do not decide them.
+```
+
+Guardrail: Never: change a rule. Reports to the owner.
+
+Human check: Responsible AI and Fairness Auditor reviews the output before any use.
