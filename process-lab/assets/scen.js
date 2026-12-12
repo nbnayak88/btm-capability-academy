@@ -3,7 +3,7 @@
 /* id: [customer, product, asset, worker, mandatory check, three sites] */
 const S={
 'energy':['fuel buyer','fuel','refinery unit','field technician','safety sign-off',['Mumbai','Houston','Rotterdam']],
-'materials':['industrial buyer','steel coil','rolling mill','mill operator','quality release',['Jamshedpur','Duisburg','Gary']],
+'materials':['industrial buyer','steel coil','rolling mill','mill operator','quality release',['Pune','Gary','Rotterdam']],
 'industrials':['fleet customer','gearbox','CNC line','assembly engineer','conformity inspection',['Pune','Stuttgart','Ohio']],
 'consumer-discretionary':['shopper','e-scooter','showroom','store advisor','warranty validation',['Bengaluru','Milan','Austin']],
 'consumer-staples':['retail chain','packaged food','bottling line','line lead','food safety release',['Nagpur','Lyon','Sao Paulo']],
