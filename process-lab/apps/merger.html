@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Merger · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Team A: planning</h2><div id="a"></div></div><div class="card"><h2>Team B: execution</h2><div id="b"></div></div><div class="card"><h2>Merged process</h2><div class="bar"><button class="btn pri" id="go">Merge</button></div><div id="out" role="status"></div><div id="m"></div></div></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('Process Merger','Join two process fragments into one end-to-end view','../');
+const A=['Create work request','Plan work order','Sign off safety','Assign crew'],B=['Assign crew','Execute work','Inspect work','Close order'];
+Canvas.editor($('#a'),Canvas.layout(Data.line(A,'a')),{edit:false});Canvas.editor($('#b'),Canvas.layout(Data.line(B,'b')),{edit:false});
+let steps=0;
+$('#go').onclick=()=>{const shared=A.filter(x=>B.includes(x)),all=[...A,...B.filter(x=>!A.includes(x))];steps=all.length;const m=Canvas.layout(Data.line(all,'m'));
+ $('#out').innerHTML=`<p>Joined on <b>${E(shared.join(', '))}</b>. The duplicate step and the inner start and end events were removed.</p><div class="bar"><button class="btn" id="x">Export BPMN</button></div>`;$('#x').onclick=()=>Lab.download('merged.bpmn',Canvas.xml(m,'Work order end to end'),'application/xml');$('#m').innerHTML='';Canvas.editor($('#m'),m,{edit:false})};
+Lab.mission($('#mission'),'merger',[
+{q:'Which activity do both fragments share?',options:['Assign crew','Plan work order','Close order'],a:'Assign crew',why:'The shared step is the join point.'},
+{q:'How many tasks does the merged process have?',a:7,hint:'Merge and count.',why:'4 + 4 minus 1 shared step.'},
+{q:'Where is handover risk highest after merging?',options:['At the join between teams','At the start event','At the end event'],a:'At the join between teams',why:'Agree who owns the handover.'}]);
+</script></body></html>

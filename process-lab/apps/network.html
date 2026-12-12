@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Network Analysis · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Handovers between 16 processes</h2><p>Select a process. Orange is selected, green is affected downstream, blue feeds into it.</p><div class="stage"><svg id="s" width="760" height="700"></svg></div><div id="d" role="status"></div></div></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('Process Network Analysis','See how processes depend on each other','../');
+const R=Data.repo,L=Data.links,by=Object.fromEntries(R.map(p=>[p.id,p]));
+const pos=Object.fromEntries(R.map((p,i)=>{const a=i/R.length*2*Math.PI-Math.PI/2;return[p.id,[380+255*Math.cos(a),350+290*Math.sin(a)]]}));
+const reach=(s,dir)=>{const seen=new Set(),q=[s];while(q.length){const u=q.shift();L.forEach(([a,b])=>{const[f,t]=dir>0?[a,b]:[b,a];if(f===u&&!seen.has(t)&&t!==s){seen.add(t);q.push(t)}})}return seen};
+let sel=null;
+function draw(){const down=sel?reach(sel,1):new Set(),up=sel?reach(sel,-1):new Set();
+ $('#s').innerHTML=`<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7a5a"/></marker></defs>`+L.map(([a,b])=>{const[x1,y1]=pos[a],[x2,y2]=pos[b],d=Math.hypot(x2-x1,y2-y1),k=24/d,hi=sel&&(a===sel||b===sel);return`<line x1="${x1+(x2-x1)*k}" y1="${y1+(y2-y1)*k}" x2="${x2-(x2-x1)*k}" y2="${y2-(y2-y1)*k}" stroke="${hi?'#c2410c':'#aab896'}" stroke-width="${hi?2.2:1}" marker-end="url(#m)"/>`}).join('')+R.map(p=>{const[x,y]=pos[p.id],c=p.id===sel?'#f59e0b':down.has(p.id)?'#92D337':up.has(p.id)?'#8ec5ff':'#fff';return`<g data-id="${p.id}" tabindex="0" role="button" aria-label="${E(p.name)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="22" fill="${c}" stroke="#2E5A12" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11">${p.id}</text><text x="${x}" y="${y+37}" text-anchor="middle" font-size="10">${E(p.name)}</text></g>`}).join('');
+ if(sel)$('#d').innerHTML=`<h3>${E(by[sel].name)}</h3><p>Direct inputs: ${L.filter(l=>l[1]===sel).length} · direct outputs: ${L.filter(l=>l[0]===sel).length} · affected downstream: ${down.size} · feeds in from: ${up.size}</p>`}
+const choose=e=>{const g=e.target.closest('g[data-id]');if(g){sel=g.dataset.id;draw()}};
+$('#s').addEventListener('click',choose);$('#s').addEventListener('keydown',e=>{if(e.key==='Enter')choose(e)});draw();
+const deg=p=>L.filter(l=>l.includes(p.id)).length,busiest=R.slice().sort((a,b)=>deg(b)-deg(a))[0];
+Lab.mission($('#mission'),'network',[
+{q:'Which process has the most direct connections?',options:R.map(p=>p.name).sort(),a:busiest.name,why:'Changes here ripple widest.'},
+{q:'Select "Manage safety permits". How many processes are affected downstream?',a:reach('P13',1).size,why:'A permit change is not a local change.'},
+{q:'How many direct inputs does "Close monthly accounts" have?',a:L.filter(l=>l[1]==='P14').length,why:'Month-end depends on all of them being on time.'}]);
+</script></body></html>

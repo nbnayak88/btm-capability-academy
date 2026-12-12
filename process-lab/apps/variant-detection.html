@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Variant Detection · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Similarity of activity names</h2><label>Threshold: <b id="tv"></b><input type="range" id="t" min="0.3" max="0.9" step="0.05" value="0.6"></label><div id="g"></div></div><div class="card"><h2>Compare two models</h2><div class="bar"><select id="a" aria-label="First model"></select><select id="b" aria-label="Second model"></select></div><div id="c"></div></div><p class="note">Score = shared activities ÷ all activities in the pair. It compares names only, not flow order.</p></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('Variant Detection','Find near-duplicate process models across the repository','../');
+const sim=(a,b)=>{const x=new Set(a.steps),y=new Set(b.steps),i=[...x].filter(s=>y.has(s)).length;return i/(x.size+y.size-i)};
+function groups(t){const r=Data.repo,par=r.map((_,i)=>i),f=i=>par[i]===i?i:par[i]=f(par[i]);r.forEach((a,i)=>r.forEach((b,j)=>{if(j>i&&sim(a,b)>=t)par[f(i)]=f(j)}));const g={};r.forEach((p,i)=>(g[f(i)]=g[f(i)]||[]).push(p));return Object.values(g).filter(x=>x.length>1)}
+function draw(){const t=+$('#t').value;$('#tv').textContent=t.toFixed(2);const g=groups(t);$('#g').innerHTML=g.length?g.map((x,i)=>`<h3>Group ${i+1}</h3><ul>${x.map(p=>`<li>${E(p.name)}</li>`).join('')}</ul>`).join(''):'<p>No groups at this threshold.</p>'}
+['a','b'].forEach((id,k)=>{$('#'+id).innerHTML=Data.repo.map((p,i)=>`<option value="${i}" ${i===k?'selected':''}>${E(p.name)}</option>`).join('');$('#'+id).onchange=cmp});
+function cmp(){const a=Data.repo[$('#a').value],b=Data.repo[$('#b').value],all=[...new Set([...a.steps,...b.steps])];$('#c').innerHTML=`<p><b>Score ${sim(a,b).toFixed(2)}</b></p><div class="scroll"><table><tr><th>Activity</th><th>First</th><th>Second</th></tr>${all.map(s=>`<tr><td>${E(s)}</td><td>${a.steps.includes(s)?'✓':'—'}</td><td>${b.steps.includes(s)?'✓':'—'}</td></tr>`).join('')}</table></div>`}
+$('#t').oninput=draw;draw();cmp();
+Lab.mission($('#mission'),'variants',[
+{q:'At threshold 0.60, how many groups appear?',a:groups(.6).length,why:'Each group is a harmonisation candidate.'},
+{q:'What is the score for "Maintain refinery equipment" and "Maintain terminal pumps"? (two decimals)',a:+sim(Data.repo[0],Data.repo[1]).toFixed(2),tol:.005,why:'One missing inspection step separates them.'},
+{q:'The pump model lacks a step the refinery model has. Which?',options:['Inspect work','Sign off safety','Assign crew'],a:'Inspect work',why:'Decide whether that difference is justified or a control gap.'}]);
+</script></body></html>

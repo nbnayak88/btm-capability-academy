@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Mining Walkthrough · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2 id="st"></h2><p id="story"></p><div class="bar"><button class="btn" data-d="maintenance">Maintenance work orders</button><button class="btn" data-d="billing">Order to cash (fuel)</button></div></div><div class="card"><h2>1. The event data</h2><p id="meta"></p><div class="scroll"><table id="ev"></table></div><div class="bar"><button class="btn" id="csv">Download event log (CSV)</button><label class="btn">Mine your own CSV<input type="file" id="up" accept=".csv" hidden></label></div><p class="note">Your CSV needs the columns case, activity, timestamp. It stays in your browser. Mask personal data first. No quoted commas.</p></div><div class="card"><h2>2. Discovered process</h2><div class="bar"><label>Filter <select id="f"></select></label><label style="flex:1">Show paths used by at least <b id="mv"></b> of cases<input type="range" id="mp" min="0" max="50" value="3"></label></div><div class="kpis" id="k"></div><div class="stage"><svg id="map"></svg></div><p class="note">The number on a line is how often one step followed another. The hours under a step are the average wait before it.</p></div><div class="card"><h2>3. Variants</h2><div class="scroll"><table id="vt"></table></div></div><div class="card" id="cc"><h2>4. Conformance against the designed process</h2><div id="cf"></div></div><div class="card"><h2>5. Where the time goes</h2><div id="bn"></div></div><div class="card"><h2>6. Root cause: compare the groups</h2><div class="scroll"><table id="rc"></table></div><p id="next"></p></div></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('Process Mining Walkthrough','From event data to root cause: who caused the delays?','../');
+const info={maintenance:{st:'Who caused the delays?',story:'Michael Reed, Group CFO of OmniVerse Energy, wants maintenance delays blamed on contractors. Dr. Leila Haddad, Head of Data Governance and AI, says the data shows approvals waiting on safety sign-off. Find out before the steering meeting.',groups:['crew','site'],apqc:'10.3.2',next:'Test the fix in the <a href="simulation.html">simulation</a>.'},
+billing:{st:'Why are invoices paid late?',story:'The designed order-to-cash process shows one straight path. Grace Okafor, Chief Customer and Retail Officer, suspects the fuel orders do not follow it.',groups:['segment','site'],apqc:'9.2',next:'Record the control you want in <a href="company-memory.html">Company Memory</a>.'}};
+let ds=new URLSearchParams(location.search).get('d')==='billing'?'billing':'maintenance',log,own=false;
+const attrKeys=()=>own?[]:info[ds].groups;
+function load(d){own=false;ds=d;log=Data[d]();$('#st').textContent=info[d].st;$('#story').textContent=info[d].story+' (APQC '+info[d].apqc+')';
+ $('#f').innerHTML='<option value="">All cases</option>'+info[d].groups.flatMap(g=>[...new Set(log.map(e=>e[g]))].sort().map(v=>`<option value="${g}|${v}">${g}: ${v}</option>`)).join('');
+ document.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',b.dataset.d===d));render()}
+const stamp=h=>new Date(Data.T0+h*36e5).toISOString().slice(0,16).replace('T',' ');
+function subset(){const v=$('#f').value;if(!v)return log;const[g,x]=v.split('|');return log.filter(e=>e[g]===x)}
+function render(){const lg=subset(),cs=Mine.cases(lg),g=Mine.dfg(cs),vs=Mine.variants(cs);
+ $('#meta').textContent=Mine.cases(log).length+' cases, '+log.length+' events. Case, activity and time are the three fields mining needs.';
+ $('#ev').innerHTML='<tr><th>Case</th><th>Activity</th><th>Completed</th></tr>'+log.slice(0,8).map(e=>`<tr><td>${E(e.case)}</td><td>${E(e.act)}</td><td>${stamp(e.end)}</td></tr>`).join('');
+ $('#k').innerHTML=[['Cases',cs.length],['Average cycle (h)',F(Mine.mean(cs.map(c=>c.cycle)))],['Variants',vs.length],['Top variant share',F(vs[0]?.share||0)+'%']].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
+ drawMap(g,cs.length);
+ $('#vt').innerHTML='<tr><th>#</th><th>Path</th><th>Cases</th><th>Share</th><th>Avg h</th></tr>'+vs.slice(0,8).map((v,i)=>`<tr><td>${i+1}</td><td>${E(v.key)}</td><td>${v.n}</td><td>${F(v.share)}%</td><td>${F(v.cycle)}</td></tr>`).join('');
+ $('#cc').hidden=own;if(!own){const c=Mine.conformance(cs,Data.flows[ds]);$('#cf').innerHTML=`<p><b>${F(c.rate)}%</b> of cases follow the design (${c.good} of ${cs.length}).</p><table><tr><th>Handover that is not in the design</th><th>Cases</th></tr>${c.dev.slice(0,6).map(([d,n])=>`<tr><td>${E(d.replace('▶','Start').replace('■','End'))}</td><td>${n}</td></tr>`).join('')}</table>`}
+ const w=g.nodes.filter(n=>n.wait>0).sort((a,b)=>b.wait-a.wait),mx=w[0]?.wait||1;
+ $('#bn').innerHTML=w.map(n=>`<div style="margin:6px 0"><span>${E(n.act)}: <b>${F(n.wait)} h</b> waiting</span><div style="height:9px;border-radius:5px;background:${n===w[0]?'#b3261e':'#78B62E'};width:${Math.max(2,n.wait/mx*100)}%"></div></div>`).join('');
+ const all=Mine.cases(log);$('#rc').innerHTML=own?'<tr><td>Group comparison needs extra columns, so it is shown for the built-in data only.</td></tr>':'<tr><th>Group</th><th>Cases</th><th>Avg cycle h</th><th>Avg wait before '+E(w[0]?.act||'')+' h</th></tr>'+info[ds].groups.map(k=>[...new Set(log.map(e=>e[k]))].sort().map(v=>{const s=all.filter(c=>c.ev[0][k]===v),wt=s.flatMap(c=>c.ev.map((e,i)=>e.act===w[0].act&&i?e.start-c.ev[i-1].end:null).filter(x=>x!==null));return`<tr><td>${k}: ${E(v)}</td><td>${s.length}</td><td>${F(Mine.mean(s.map(c=>c.cycle)))}</td><td>${F(Mine.mean(wt))}</td></tr>`}).join('')).join('');
+ $('#next').innerHTML=own?'':info[ds].next}
+function drawMap(g,n){const min=+$('#mp').value;$('#mv').textContent=min+'%';const acts=g.nodes.map(x=>x.act),Y=a=>a==='▶'?30:a==='■'?100+acts.length*80:100+acts.indexOf(a)*80,edges=g.edges.filter(e=>e.n>=n*min/100);
+ const W=760,H=140+acts.length*80,cx=W/2;let side=0;
+ let s='<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2E5A12"/></marker></defs>';
+ const idx=a=>a==='▶'?-1:a==='■'?acts.length:acts.indexOf(a),mx=Math.max(1,...edges.map(e=>e.n));
+ edges.forEach(e=>{const i=idx(e.from),j=idx(e.to),sw=1+e.n/mx*5;if(e.from===e.to){s+=`<text x="${cx+112}" y="${Y(e.to)+4}" font-size="11">↻ ${e.n}</text>`;return}
+  if(j===i+1){const y1=Y(e.from)+(i<0?14:24),y2=Y(e.to)-(j===acts.length?14:24);s+=`<line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2}" stroke="#2E5A12" stroke-width="${sw}" marker-end="url(#m)"/><text x="${cx+8}" y="${(y1+y2)/2+4}" font-size="11">${e.n}</text>`}
+  else{const right=j>i,d=(right?1:-1),x=cx+d*(i<0||j===acts.length?30:105),off=Math.min(330,135+Math.abs(j-i)*38+(side++%3)*12),ex=cx+d*off;s+=`<path d="M${x} ${Y(e.from)}C${ex+d*40} ${Y(e.from)},${ex+d*40} ${Y(e.to)},${x} ${Y(e.to)}" fill="none" stroke="${right?'#78B62E':'#c2410c'}" stroke-width="${sw}" marker-end="url(#m)"/><text x="${ex+d*6}" y="${(Y(e.from)+Y(e.to))/2+4}" font-size="11" text-anchor="middle">${e.n}</text>`}});
+ s+=`<circle cx="${cx}" cy="30" r="13" fill="#e4f6c4" stroke="#2E5A12"/><circle cx="${cx}" cy="${Y('■')}" r="13" fill="#f6d5d2" stroke="#2E5A12" stroke-width="3"/>`;
+ g.nodes.forEach(x=>{s+=`<rect x="${cx-105}" y="${Y(x.act)-23}" width="210" height="46" rx="10" fill="#fff" stroke="#2E5A12"/><text x="${cx}" y="${Y(x.act)-3}" font-size="12" font-weight="700" text-anchor="middle">${E(x.act.length>30?x.act.slice(0,29)+'…':x.act)}</text><text x="${cx}" y="${Y(x.act)+14}" font-size="10.5" text-anchor="middle">${x.n} times${x.wait?' · wait '+F(x.wait)+' h':''}</text>`});
+ const m=$('#map');m.setAttribute('width',W);m.setAttribute('height',H);m.innerHTML=s}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{load(b.dataset.d);missions()});
+$('#f').onchange=render;$('#mp').oninput=render;
+$('#csv').onclick=()=>Lab.download((own?'my':ds)+'-event-log.csv','case,activity,timestamp\n'+log.map(e=>`${e.case},${e.act},${stamp(e.end)}`).join('\n'),'text/csv');
+$('#up').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=String(r.result).split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(',').map(y=>y.trim())),h=rows.shift().map(x=>x.toLowerCase()),c=h.indexOf('case'),a=h.indexOf('activity'),t=h.indexOf('timestamp');
+ const lg=c<0||a<0||t<0?[]:rows.map(x=>{const v=(Date.parse((x[t]||'').replace(' ','T'))-Data.T0)/36e5;return{case:x[c],act:x[a],start:v,end:v}}).filter(e=>e.case&&e.act&&isFinite(e.end));
+ if(!lg.length){alertLine('No usable rows. Columns needed: case, activity, timestamp (YYYY-MM-DD HH:MM).');return}
+ own=true;log=lg;$('#st').textContent='Your event log';$('#story').textContent=f.name+' · '+lg.length+' events. With one time per event, waits include working time.';$('#f').innerHTML='<option value="">All cases</option>';render()};r.readAsText(f)};
+const alertLine=t=>$('#story').textContent=t;
+function missions(){const lg=Data[ds](),cs=Mine.cases(lg),vs=Mine.variants(cs),g=Mine.dfg(cs),top=g.nodes.slice().sort((a,b)=>b.wait-a.wait)[0];
+ if(ds==='maintenance'){const by=k=>Mine.mean(cs.filter(c=>c.ev[0].crew===k).map(c=>c.cycle)),early=cs.filter(c=>{const a=c.ev.findIndex(e=>e.act==='Execute work'),b=c.ev.findIndex(e=>e.act==='Sign off safety');return a>=0&&a<b}).length;
+  Lab.mission($('#mission'),'walk-m',[
+  {q:'Before which step do work orders wait longest?',options:g.nodes.map(n=>n.act),a:top.act,why:'That is the bottleneck.'},
+  {q:'How many more hours does a contractor order take than an internal one, on average? (whole hours)',a:Math.round(by('Contractor')-by('Internal')),tol:1,hint:'Use the root cause table.',why:'Real, but small next to the sign-off wait.'},
+  {q:'How many cases started the work before safety sign-off? Read the conformance table or filter the variants.',a:early,hint:'Look for "Execute work → Sign off safety".',why:'A safety control failure that the designed model never shows.'},
+  {q:'What do you tell the CFO?',options:['Fix the safety sign-off queue first','Replace the contractors','Add more inspection steps'],a:'Fix the safety sign-off queue first',why:'Blame follows the story; the data points at the queue.'}])}
+ else{const loop=cs.filter(c=>c.ev.some(e=>e.act==='Change price')).length,skip=cs.filter(c=>!c.ev.some(e=>e.act==='Check credit')).length;
+  Lab.mission($('#mission'),'walk-b',[
+  {q:'What percentage of orders had the price changed after approval? (whole number)',a:Math.round(loop/cs.length*100),tol:1,why:'About one case in five loops back.'},
+  {q:'How many orders skipped the credit check?',a:skip,hint:'Look at the conformance table.',why:'A control gap with money at risk.'},
+  {q:'Before which step is the longest wait?',options:g.nodes.map(n=>n.act),a:top.act,why:'Payment terms differ by customer segment. Compare them before calling it a process fault.'}])}}
+load(ds);missions();
+</script></body></html>

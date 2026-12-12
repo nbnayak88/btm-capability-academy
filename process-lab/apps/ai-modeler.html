@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-Assisted Process Modeler · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Describe the process</h2><textarea id="txt" rows="5">Receive the fuel order. Check the customer credit. Approve the price. If the price changes, approve the new price, otherwise schedule the delivery. Deliver the fuel. Create the invoice.</textarea><div class="bar" style="margin-top:8px"><button class="btn pri" id="gen">Generate model</button><button class="btn" id="mic">Speak</button></div><div class="bar"><input type="text" id="cmd" style="flex:1" placeholder="add Receive payment after Create invoice" aria-label="Refinement command"><button class="btn" id="run">Apply change</button></div><div id="log" role="status"></div><p class="note">This learning version uses written rules in your browser, not a language model. Supported: one sentence per step, "If …, …, otherwise …", and the commands add X after Y, remove X, rename X to Y.</p></div><div class="card"><div id="ed"></div></div></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('AI-Assisted Process Modeler','Describe a process in text or voice, then refine it in conversation','../');
+const verb=s=>{s=s.trim().replace(/^(then|and then|next|finally)\s+/i,'').replace(/\b(the|a|an)\s+/gi,'').replace(/[.]+$/,'').replace(/\bcustomer /i,'customer ');return s.charAt(0).toUpperCase()+s.slice(1)};
+function parse(text){const nodes=[{id:'s',type:'start',label:'Start'}],edges=[];let tails=[['s','']],k=0;
+ const add=(type,label)=>{const id='x'+(k++);nodes.push({id,type,label});return id};
+ const join=(id)=>{tails.forEach(([f,l])=>edges.push({from:f,to:id,label:l}));tails=[[id,'']]};
+ text.split(/(?<=[.;])\s+|\n+/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const m=s.match(/^if\s+(.+?),\s*(.+?)(?:,?\s*(?:otherwise|else)\s+(.+?))?\.?$/i);
+  if(m){const g=add('gateway',verb(m[1])+'?');join(g);const y=add('task',verb(m[2]));edges.push({from:g,to:y,label:'yes'});if(m[3]){const n=add('task',verb(m[3]));edges.push({from:g,to:n,label:'no'});tails=[[y,''],[n,'']]}else tails=[[y,''],[g,'no']]}
+  else s.split(/,?\s+and then\s+|,?\s+then\s+/i).forEach(p=>join(add('task',verb(p))))});
+ const end=add('end','End');join(end);return Canvas.layout({nodes,edges})}
+const ed=Canvas.editor($('#ed'),parse($('#txt').value));
+const say=t=>$('#log').textContent=t;
+$('#gen').onclick=()=>{ed.set(parse($('#txt').value));say('Model generated.')};
+$('#run').onclick=()=>{const c=$('#cmd').value.trim(),m=ed.model,find=l=>m.nodes.find(n=>n.label.toLowerCase()===l.trim().toLowerCase());let r;
+ if(r=c.match(/^add (.+) after (.+)$/i)){const a=find(r[2]);if(!a)return say('No shape named '+r[2]);const id='c'+Date.now();m.nodes.push({id,type:'task',label:verb(r[1])});m.edges.filter(e=>e.from===a.id).forEach(e=>e.from=id);m.edges.push({from:a.id,to:id})}
+ else if(r=c.match(/^remove (.+)$/i)){const a=find(r[1]);if(!a||a.type!=='task')return say('No task named '+r[1]);const i=m.edges.filter(e=>e.to===a.id),o=m.edges.filter(e=>e.from===a.id);m.edges=m.edges.filter(e=>e.to!==a.id&&e.from!==a.id);i.forEach(x=>o.forEach(y=>m.edges.push({from:x.from,to:y.to,label:x.label})));m.nodes=m.nodes.filter(n=>n!==a)}
+ else if(r=c.match(/^rename (.+) to (.+)$/i)){const a=find(r[1]);if(!a)return say('No shape named '+r[1]);a.label=verb(r[2])}
+ else return say('Use add X after Y, remove X, or rename X to Y.');
+ ed.set(Canvas.layout(m));say('Done: '+c)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#mic').onclick=()=>{if(!SR)return say('This browser has no speech input. Type instead.');const s=new SR();s.lang='en-IN';s.onresult=e=>{$('#txt').value=e.results[0][0].transcript.replace(/ full stop/gi,'.');say('Heard it. Now generate.')};s.onerror=()=>say('Speech input failed. Type instead.');s.start();say('Listening…')};
+Lab.mission($('#mission'),'aimodel',[
+{q:'Generate the default text. How many gateways does the model have?',a:1,why:'The "If" sentence became an exclusive gateway.'},
+{q:'Add "Receive payment" after Create invoice. How many tasks are there now? (Start from the default text.)',a:8,hint:'Count rectangles only.',why:'Conversation refines the draft without redrawing it.'},
+{q:'Who must confirm a generated model before it is used?',options:['The process owner','Nobody','The software vendor'],a:'The process owner',why:'A generated model is a draft until validated.'}]);
+</script></body></html>

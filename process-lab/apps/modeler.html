@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Modeler · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Repair this maintenance model</h2><p>The draft below has faults. Fix every finding, then export it.</p><div id="ed"></div></div><div class="card"><h2>Model check</h2><ul id="chk"></ul></div></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('Process Modeler','Draw, check and export a BPMN process','../');
+const m=Data.line(Data.flows.maintenance);
+m.nodes.find(n=>n.id==='n2').label='Safety';
+m.edges=m.edges.filter(e=>!(e.from==='n4'&&e.to==='n5'));
+m.nodes.push({id:'g1',type:'gateway',label:'Passed?'});
+Canvas.layout(m);
+let findings=Canvas.validate(m);const first=findings.length;
+Canvas.editor($('#ed'),m,{onchange:x=>{findings=Canvas.validate(x);$('#chk').innerHTML=findings.length?findings.map(f=>`<li class="bad">${E(f)}</li>`).join(''):'<li class="ok">No findings. The model is structurally sound.</li>'}});
+Lab.mission($('#mission'),'modeler',[
+{q:'How many findings did the first draft have?',a:first,hint:'Reload the page and count the list.',why:'A model check is the first quality gate.'},
+{q:'"Safety" breaks which naming rule?',options:['Verb + object','All capitals','Past tense'],a:'Verb + object',why:'Name activities as actions, such as "Sign off safety".'},
+{q:'Fix the model until the check is clean, then type the word the check uses: the model is structurally ...',a:()=>findings.length?'(fix the model first)':'sound',hint:'Rename Safety, reconnect the flow, and connect or delete the gateway.',why:'Now export it as BPMN.'}]);
+</script></body></html>

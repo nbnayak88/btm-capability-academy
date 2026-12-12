@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data-Driven Process Simulation · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Maintenance work orders: safety sign-off, then crew</h2><p class="note" id="cal"></p><div class="grid"><label>Safety officers: <b id="v_officers"></b><input type="range" id="officers" min="1" max="4" value="1"></label><label>Crews: <b id="v_crews"></b><input type="range" id="crews" min="3" max="8" value="4"></label><label>Hours per sign-off: <b id="v_signHours"></b><input type="range" id="signHours" min="1" max="4" step="0.05" value="2"></label><label>Hours per job: <b id="v_execHours"></b><input type="range" id="execHours" min="5" max="12" value="9"></label></div><div class="kpis" id="k" style="margin-top:12px"></div><div class="bar"><button class="btn pri" id="save">Save scenario</button></div><div class="scroll"><table><thead><tr><th>Officers</th><th>Crews</th><th>Sign-off h</th><th>Job h</th><th>Cycle h</th><th>Sign-off wait h</th><th>Crew wait h</th></tr></thead><tbody id="s"></tbody></table></div></div><p class="note">A simplified two-step model of 600 work orders, served around the clock, first come first served. It leaves out planning, inspection and rework. Sign-off and job times vary by 40% either way.</p></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('Data-Driven Process Simulation','Test staffing changes before you make them','../');
+const ids=['officers','crews','signHours','execHours'];
+/* calibrate from the event log */
+const lc=Mine.cases(Data.maintenance()),starts=lc.map(c=>c.ev[0].start).sort((a,b)=>a-b);
+const gap=(starts.at(-1)-starts[0])/(starts.length-1),job=Mine.mean(Data.maintenance().filter(e=>e.act==='Execute work').map(e=>e.end-e.start));
+const target=Mine.mean(lc.flatMap(c=>c.ev.map((e,i)=>e.act==='Sign off safety'&&i?e.start-c.ev[i-1].end:null).filter(x=>x!==null)));
+const base={gap,officers:1,crews:4,signHours:2,execHours:Math.round(job)};
+let lo=1,hi=3.5;for(let i=0;i<30;i++){const mid=(lo+hi)/2;Mine.simulate({...base,signHours:mid}).signWait<target?lo=mid:hi=mid}
+base.signHours=Math.round(lo*20)/20;
+['officers','crews','signHours','execHours'].forEach(k=>$('#'+k).value=base[k]);
+$('#cal').textContent=`Taken from the event log: one work order every ${F(gap)} h, ${base.execHours} h per job, and ${F(target)} h average wait before sign-off. Officer time per sign-off (${base.signHours} h) is fitted so one officer reproduces that wait.`;
+const read=()=>({...base,...Object.fromEntries(ids.map(i=>[i,+$('#'+i).value]))});
+function draw(){const p=read(),r=Mine.simulate(p);ids.forEach(i=>$('#v_'+i).textContent=p[i]);$('#k').innerHTML=[['Average cycle time (h)',r.cycle],['Wait for sign-off (h)',r.signWait],['Wait for crew (h)',r.crewWait],['Officer utilisation %',r.signUtil],['Crew utilisation %',r.crewUtil]].map(([a,b])=>`<div class="kpi"><b>${F(b)}</b><span>${a}</span></div>`).join('')}
+ids.forEach(i=>$('#'+i).oninput=draw);draw();
+$('#save').onclick=()=>{const p=read(),r=Mine.simulate(p);$('#s').insertAdjacentHTML('beforeend',`<tr><td>${p.officers}</td><td>${p.crews}</td><td>${p.signHours}</td><td>${p.execHours}</td><td>${F(r.cycle)}</td><td>${F(r.signWait)}</td><td>${F(r.crewWait)}</td></tr>`)};
+const b=Mine.simulate(base),o3=Mine.simulate({...base,officers:2});
+Lab.mission($('#mission'),'sim',[
+{q:'With the starting settings, what is the average wait for sign-off, in whole hours?',a:Math.round(b.signWait),tol:1,why:'That queue is the bottleneck.'},
+{q:'Change one thing by one step. Which cuts cycle time most?',options:['One more safety officer','One more crew'],a:o3.cycle<Mine.simulate({...base,crews:5}).cycle?'One more safety officer':'One more crew',why:'Add capacity at the constraint, not elsewhere.'},
+{q:'With 2 officers instead of 1, what is the cycle time in whole hours?',a:Math.round(o3.cycle),tol:1,why:'Save both scenarios and put them in your business case.'}]);
+</script></body></html>

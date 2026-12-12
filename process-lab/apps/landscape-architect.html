@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landscape Architect · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Place the 13 APQC categories</h2><p>Choose a band for each. Then open a category to see its process groups.</p><div class="scroll"><table><thead><tr><th>ID</th><th>APQC category</th><th>Band</th></tr></thead><tbody id="t"></tbody></table></div><div class="bar" style="margin-top:10px"><button class="btn" id="dl">Download my landscape</button></div></div><div class="card"><h2>Landscape</h2><div id="map"></div></div><div class="card"><h2 id="dh">Process groups</h2><ul id="d"><li>Select a category name in the landscape.</li></ul></div></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('Landscape Architect','Design a process landscape from the APQC framework','../');
+const bands=['Management','Core','Support'],pick=Lab.store.get('land',{});
+$('#t').innerHTML=APQC.l1.map(([id,h,n])=>`<tr><td>${h}</td><td>${E(n)}</td><td><select data-h="${h}" aria-label="Band for ${E(n)}"><option value="">Choose</option>${bands.map(b=>`<option ${pick[h]===b?'selected':''}>${b}</option>`).join('')}</select></td></tr>`).join('');
+function draw(){$('#map').innerHTML=bands.map(b=>`<h3>${b} processes</h3><div class="bar">${APQC.l1.filter(x=>pick[x[1]]===b).map(x=>`<button class="btn" data-o="${x[1]}">${x[1]} ${E(x[2])}</button>`).join('')||'<span class="tag">empty</span>'}</div>`).join('');
+ $('#map').querySelectorAll('[data-o]').forEach(btn=>btn.onclick=()=>{const p=btn.dataset.o.split('.')[0];const g=APQC.l2.filter(x=>x[1].split('.')[0]===p);$('#dh').textContent='Process groups in '+btn.textContent;$('#d').innerHTML=g.map(x=>`<li>${x[1]} ${E(x[2])} <span class="tag">PCF ID ${x[0]}</span></li>`).join('')})}
+document.querySelectorAll('select[data-h]').forEach(s=>s.onchange=()=>{pick[s.dataset.h]=s.value;Lab.store.set('land',pick);draw()});draw();
+$('#dl').onclick=()=>Lab.download('omniverse-landscape.csv','Hierarchy ID,Category,Band\n'+APQC.l1.map(x=>`${x[1]},"${x[2]}",${pick[x[1]]||''}`).join('\n')+'\n\n"'+APQC.notice+'"\n','text/csv');
+Lab.mission($('#mission'),'landarch',[
+{q:'Which band does "Develop Vision and Strategy" belong to?',options:bands,a:'Management',why:'It steers the other processes.'},
+{q:'For an energy company, which band holds "Manage Financial Resources"?',options:bands,a:'Support',why:'It enables delivery rather than being the value delivered.'},
+{q:'How many process groups sit under category 10.0, assets? Open it.',a:APQC.l2.filter(x=>x[1].startsWith('10.')).length,hint:'Place 10.0 in a band, then select it.',why:'These are your level 2 boxes for maintenance.'}]);
+</script></body></html>

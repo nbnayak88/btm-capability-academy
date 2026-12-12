@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suite Onboarding · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Your role and checklist</h2><label>Role <select id="r"></select></label><div id="l"></div><p id="p" role="status"></p><progress id="pg" max="100" value="0" style="width:100%"></progress></div></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('Suite Onboarding','A role-based first week for a process intelligence team','../');
+const roles={'Business analyst':[['Read the business questions and value targets','../index.html'],['Run the maintenance walkthrough','walkthrough.html'],['Draw and check one model','modeler.html'],['Compare process variants','variant-detection.html'],['Write one rule with its owner','company-memory.html']],
+'Process owner':[['Review your models and their health','landscape-builder.html'],['Name an owner for each unowned model','landscape-builder.html'],['Test one staffing scenario','simulation.html'],['Approve or reject draft rules','company-memory.html']],
+'Process mining analyst':[['Check the event data fields: case, activity, time','walkthrough.html'],['Confirm personal data is masked','company-memory.html'],['Discover the process and its variants','walkthrough.html'],['Check conformance against the model','walkthrough.html'],['Publish findings to the process owner','network.html']],
+'Enterprise architect':[['Place APQC categories in a landscape','landscape-architect.html'],['Check process dependencies','network.html'],['Find duplicate models','variant-detection.html'],['Merge two fragments end to end','merger.html']]};
+$('#r').innerHTML=Object.keys(roles).map(r=>`<option>${r}</option>`).join('');
+function draw(){const r=$('#r').value,d=Lab.store.get('on:'+r,[]);$('#l').innerHTML=roles[r].map(([t,u],i)=>`<p><label><input type="checkbox" data-i="${i}" ${d.includes(i)?'checked':''}> ${E(t)}</label> <a href="${u==='../index.html'?'../index.html':u}">open</a></p>`).join('');
+ const pct=Math.round(d.length/roles[r].length*100);$('#p').textContent=d.length+' of '+roles[r].length+' done ('+pct+'%)';$('#pg').value=pct;
+ $('#l').querySelectorAll('input').forEach(c=>c.onchange=()=>{const n=[...$('#l').querySelectorAll('input:checked')].map(x=>+x.dataset.i);Lab.store.set('on:'+r,n);draw()})}
+$('#r').onchange=draw;draw();
+Lab.mission($('#mission'),'onboard',[
+{q:'Which role merges two process fragments in its checklist?',options:Object.keys(roles),a:'Enterprise architect',why:'End-to-end views are an architecture concern.'},
+{q:'What three fields must every event log have?',options:['Case, activity, time','Name, salary, grade','Vendor, price, tax'],a:'Case, activity, time',why:'Without these there is nothing to mine.'}]);
+</script></body></html>

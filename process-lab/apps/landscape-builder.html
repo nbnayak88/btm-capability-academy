@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landscape Builder · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Generated from 16 OmniVerse models</h2><div class="bar"><label>Show <select id="f"><option value="all">All models</option><option value="noowner">Without owner</option><option value="stale">Not reviewed for over a year</option><option value="low">Conformance below 70%</option></select></label></div><div class="kpis" id="k"></div><div id="map"></div></div></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('Landscape Builder','Generate a landscape from existing models and read its health','../');
+const tests={all:()=>1,noowner:p=>!p.owner,stale:p=>p.age>365,low:p=>p.conf<70};
+const catOf=p=>APQC.l1.find(x=>x[1]===p.apqc.split('.')[0]+'.0');
+function draw(){const list=Data.repo.filter(tests[$('#f').value]);$('#k').innerHTML=[['Models',list.length],['Without owner',list.filter(tests.noowner).length],['Stale',list.filter(tests.stale).length],['Average conformance',F(Mine.mean(list.map(p=>p.conf)))+'%']].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
+ $('#map').innerHTML=APQC.l1.map(c=>{const ps=list.filter(p=>catOf(p)===c);if(!ps.length)return'';return `<h3>${c[1]} ${E(c[2])}</h3><div class="scroll"><table><thead><tr><th>Model</th><th>APQC group</th><th>Owner</th><th>Days since review</th><th>Conformance</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${E(p.name)}</td><td>${p.apqc}</td><td class="${p.owner?'':'bad'}">${E(p.owner||'None')}</td><td class="${p.age>365?'warn':''}">${p.age}</td><td class="${p.conf<70?'bad':'ok'}">${p.conf}%</td></tr>`).join('')}</tbody></table></div>`}).join('')}
+$('#f').onchange=draw;draw();
+const r=Data.repo;
+Lab.mission($('#mission'),'landbuild',[
+{q:'How many models have no owner?',a:r.filter(tests.noowner).length,why:'Assign owners before any improvement work.'},
+{q:'Which model has the lowest conformance?',options:r.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>p.name),a:r.slice().sort((a,b)=>a.conf-b.conf)[0].name,why:'That is a candidate for mining next.'},
+{q:'How many models have not been reviewed for over a year?',a:r.filter(tests.stale).length,why:'Stale models mislead new joiners and auditors.'}]);
+</script></body></html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image to Process · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Trace the whiteboard</h2><div class="bar"><button class="btn" id="sample">Use the sample whiteboard</button><label class="btn">Upload your photo<input type="file" id="file" accept="image/*" hidden></label><button class="btn pri" id="score">Score my model</button></div><p class="note">This version does not read the picture for you. It places your image behind the canvas so you can trace it, then checks the sample.</p><div id="out" role="status"></div><div id="ed"></div></div></div><aside><div class="card" id="mission"></div></aside></div></main>
+<script src="../assets/apqc.js"></script><script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/canvas.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt;
+Lab.shell('Image to Process','Turn a workshop whiteboard photo into an editable model','../');
+const want=['Report pump fault','Raise work order','Sign off permit','Repair pump','Test pump'];
+const sketch=()=>{const boxes=want.map((w,i)=>{const x=30+(i%3)*240,y=40+Math.floor(i/3)*150,r=(i%2?1.5:-1.5);return `<g transform="rotate(${r} ${x+90} ${y+35})"><rect x="${x}" y="${y}" width="180" height="70" fill="#fffef5" stroke="#1d3a8a" stroke-width="3"/><text x="${x+90}" y="${y+41}" text-anchor="middle" font-size="17" font-family="cursive" fill="#1d3a8a">${w}</text></g>`}).join('');return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330"><rect width="760" height="330" fill="#f4f4ee"/>${boxes}<path d="M215 75H265M455 75H505M600 115Q600 165 120 185M215 225H265" fill="none" stroke="#b91c1c" stroke-width="3"/></svg>`)};
+const ed=Canvas.editor($('#ed'),{nodes:[],edges:[]},{minW:760,minH:460});ed.background(sketch());
+let result='';
+$('#sample').onclick=()=>ed.background(sketch());
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>ed.background(r.result);r.readAsDataURL(f)};
+$('#score').onclick=()=>{const m=ed.model,norm=s=>s.toLowerCase().replace(/\s+/g,' ').trim(),by=id=>norm(m.nodes.find(n=>n.id===id).label);
+ const t=want.filter(w=>m.nodes.some(n=>norm(n.label)===norm(w))).length,f=want.slice(1).filter((w,i)=>m.edges.some(e=>by(e.from)===norm(want[i])&&by(e.to)===norm(w))).length,issues=Canvas.validate(m).length;
+ result=t===5&&f===4&&!issues?'complete':'incomplete';$('#out').innerHTML=`<p><b>Tasks ${t}/5 · Flows ${f}/4 · Model findings ${issues}</b> (${result})</p>`};
+Lab.mission($('#mission'),'image',[
+{q:'How many activities are on the sample whiteboard?',a:5,why:'List them before drawing.'},
+{q:'Which step must happen before "Repair pump"?',options:['Sign off permit','Test pump','Nothing'],a:'Sign off permit',why:'A permit gate is a safety control.'},
+{q:'Trace it with start, five tasks and end, then score. Type the result word.',a:()=>result==='complete'?'complete':'(score a complete model first)',hint:'Exact task names, four flows between them, no findings.',why:'You turned a photo into an editable model.'}]);
+
+</script></body></html>
