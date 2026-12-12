@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice Tenant · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="assets/lab.css"></head>
+<body><main><div class="card"><h2>Simulated OmniVerse tenant</h2><p>Four source systems, 2,400 sales orders and two event logs, all synthetic. Choose an area, work each exercise, then press Run. Your progress is kept in this browser.</p><div class="fields"><label class="f">Area<select id="area"></select></label><label class="f">Show<select id="only"><option>All exercises</option><option>Not yet done</option></select></label></div><p id="prog" role="status"></p><div class="hbar"><span>Overall</span><i><b id="bar"></b></i><em id="pct"></em></div></div><div id="list"></div>
+<p class="note">A teaching simulation built from short summaries of the documented features. It is not SAP software and does not copy its screens or exact behaviour. AI functions are imitated with written rules, and peer benchmarks are invented. SuccessLabs Academy is independent of SAP.</p></main>
+<script src="assets/data.js"></script><script src="assets/mining.js"></script><script src="assets/lab.js"></script><script src="assets/pi.js"></script><script src="assets/pi-data.js"></script><script src="assets/tenant.js"></script><script src="assets/engine.js"></script>
+<script src="assets/ex/admin.js"></script><script src="assets/ex/integration.js"></script><script src="assets/ex/modeling.js"></script><script src="assets/ex/config.js"></script><script src="assets/ex/content.js"></script><script src="assets/ex/query.js"></script><script src="assets/ex/rest.js"></script><script>
+const $=Lab.$,E=PI.E;
+Lab.shell('Practice Tenant','One checked exercise for each Process Intelligence feature','');
+const F=window.PIF,areas=[...new Set(F.map(r=>r[0]))];
+const done=()=>Lab.store.get('pi:done',{});
+$('#area').innerHTML=areas.map((a,i)=>`<option value="${i}">${E(a)} (${F.filter(r=>r[0]===a).length})</option>`).join('');
+function progress(){const d=done(),n=F.filter(r=>d[r[1]]).length,own=F.filter(r=>d[r[1]]===1).length;$('#prog').textContent=`${n} of ${F.length} exercises passed (${own} without the solution).`;$('#bar').style.width=n/F.length*100+'%';$('#pct').textContent=Math.round(n/F.length*100)+'%'}
+const badge=s=>s===1?'<span class="tag ok">Passed</span>':s===2?'<span class="tag warn">Passed with solution</span>':'<span class="tag">Not done</span>';
+const field=(f,id)=>{const n=id+f.k;if(f.t==='m')return`<fieldset class="f" data-k="${f.k}"><legend>${E(f.l)}</legend>${f.o.map(o=>`<label class="chk"><input type="checkbox" value="${E(o)}"> ${E(o)}</label>`).join('')}</fieldset>`;
+ const c=f.t==='s'?`<select data-k="${f.k}" id="${n}">${f.o.map(o=>`<option>${E(o)}</option>`).join('')}</select>`:f.t==='a'?`<textarea data-k="${f.k}" id="${n}" rows="3">${E(f.d)}</textarea>`:`<input data-k="${f.k}" id="${n}" type="${f.t==='n'?'number':'text'}" step="any" value="${E(f.d)}">`;return`<label class="f">${E(f.l)}${c}</label>`};
+const read=(el,x)=>Object.fromEntries(x.fields.map(f=>{const c=el.querySelector(`[data-k="${f.k}"]`);if(f.t==='m')return[f.k,[...c.querySelectorAll('input:checked')].map(i=>i.value)];return[f.k,f.t==='n'?(c.value===''?NaN:+c.value):c.value]}));
+function fill(el,x){x.fields.forEach(f=>{const c=el.querySelector(`[data-k="${f.k}"]`),v=x.sol[f.k];if(f.t==='m'){const boxes=[...c.querySelectorAll('input')];boxes.forEach(b=>b.checked=v.includes(b.value))}else c.value=v})}
+/* ordered multi-choice answers keep the order in which they were ticked */
+function ordered(el,x,v){x.fields.filter(f=>f.t==='m').forEach(f=>{const c=el.querySelector(`[data-k="${f.k}"]`);v[f.k].sort((a,b)=>f.o.indexOf(a)-f.o.indexOf(b))});return v}
+function render(focus){const a=areas[$('#area').value],d=done();
+ $('#list').innerHTML=F.map((r,i)=>[r,i]).filter(([r])=>r[0]===a&&($('#only').value==='All exercises'||!d[r[1]])).map(([r,i])=>{const x=EXS[r[1]],tool=r[4].replace('~',''),T_={pl:'pi-pipeline',an:'pi-analysis',fl:'pi-flow',sg:'pi-signal',at:'pi-atoms',rc:'pi-rootcause',vc:'pi-value',wf:'pi-workflow',mine:'walkthrough',net:'network'};
+  return`<section class="card" id="f${i}" data-n="${E(r[1])}"><div class="bar"><h2 style="margin:0">${E(r[1])}</h2><span class="st">${badge(d[r[1]])}</span></div><p class="sr">${E(r[2])} Source: ${E(r[3])}.</p><p><b>Your task:</b> ${E(x.task)}</p><div class="fields">${x.fields.map(f=>field(f,'f'+i)).join('')}</div><div class="bar"><button class="btn pri run">Run</button><button class="btn show">Show a solution</button>${T_[tool]?`<a class="btn" href="apps/${T_[tool]}.html">Open the full tool</a>`:''}</div><div class="fb" role="status"></div><div class="out"></div></section>`}).join('')||'<div class="card"><p>Everything in this area is done.</p></div>';
+ $('#list').querySelectorAll('section').forEach(el=>{const n=el.dataset.n,x=EXS[n];let shown=false;
+  const run=()=>{const v=ordered(el,x,read(el,x)),[ok,html]=x.run(v);$('.out',el).innerHTML=html;$('.fb',el).innerHTML=ok?'<p class="ok"><b>Passed.</b></p>':'<p class="bad">Not yet. Read the output and try again.</p>';
+   if(ok){const d=done();if(d[n]!==1){d[n]=shown?2:1;Lab.store.set('pi:done',d)}$('.st',el).innerHTML=badge(d[n]);progress()}};
+  $('.run',el).onclick=run;$('.show',el).onclick=()=>{shown=true;fill(el,x);run()}});
+ if(focus!=null){const t=$('#f'+focus);if(t)t.scrollIntoView()}}
+function route(){const m=location.hash.match(/^#f(\d+)$/),i=m?+m[1]:null;if(i!==null&&F[i]){$('#area').value=areas.indexOf(F[i][0]);$('#only').value='All exercises'}render(i)}
+$('#area').onchange=()=>{history.replaceState(null,'',location.pathname);render()};$('#only').onchange=()=>render();addEventListener('hashchange',route);
+progress();route();
+</script></body></html>

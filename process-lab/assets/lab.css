@@ -58,3 +58,6 @@ footer{max-width:1180px;margin:0 auto;padding:6px 18px 30px;font-size:11px;color
 pre{background:#0B0B0B;color:#e4f6c4;border-radius:10px;padding:12px;overflow:auto;font-size:12px;white-space:pre-wrap}
 td.over{color:var(--red);font-weight:700}
 .sr{font-size:11px;color:#4a5640}
+
+fieldset.f{border:1px solid var(--line);border-radius:10px;margin:0}
+.chk{display:flex;gap:6px;align-items:flex-start;font-weight:400}
