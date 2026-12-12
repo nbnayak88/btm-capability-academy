@@ -16,6 +16,7 @@ try{
  const keep=/(apqc|pi-data|market-data|labs)\.js$/;
  const tags=[...html.matchAll(/<script src="([^"]+)"><\/script>/g)];
  const bodies=await Promise.all(tags.map(t=>text(new URL(t[1],url))));
+ const extra=P.logs?await text(new URL(lab+'/logs.js',root)):'';
  const inline=s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'</scr'+'ipt>';
  html=say(html);
  tags.forEach((t,i)=>{let js=bodies[i];
@@ -24,6 +25,8 @@ try{
    if(!keep.test(t[1]))js=say(js);
    /* sector patch runs after the shared scripts and before the page's own code */
    if(P.patch&&i===tags.length-1)js+='\n;('+P.patch+')()';
+   /* the sector's own event logs are already in sector words */
+   if(extra&&i===tags.length-1)js+='\n;'+extra;
    /* replacement function: keeps $ signs in the code intact */
    html=html.replace(say(t[0]),()=>inline(js))});
  html=html.replace(/location\.pathname/g,'location.pathname+location.search');
