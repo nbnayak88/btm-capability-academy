@@ -13,6 +13,7 @@ PACK.map={
  'Meera Iyer':'Priya Nair','meera.iyer':'priya.nair','Meera':'Priya',
  'Nina Kohli':'Arjun Mehta','nina.kohli':'arjun.mehta','Nina':'Arjun',
  'Omar Haddad':'Hassan Al-Farsi','omar.haddad':'hassan.alfarsi',
+ 'Wei Zhang':'Grace Mensah',
  /* plants, customers, order to cash */
  'Mumbai refinery':'Pune cement plant','Houston terminal':'Gary steel works','Rotterdam hub':'Rotterdam chemical site',
  'ex-mumbai':'ex-pune','ex-houston':'ex-gary',

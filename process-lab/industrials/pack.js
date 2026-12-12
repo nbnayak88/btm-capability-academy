@@ -1,6 +1,7 @@
 /* OmniWorks Industrials: everything that differs from the shared (Energy-worded) lab. */
 PACK.sector='Industrials';PACK.company='OmniWorks';PACK.logs=true;
 PACK.map={
+ "Wei Zhang":"Chen Wei",
  "OmniVerse Energy Ltd.":"OmniWorks Industrial Systems Ltd.",
  "OmniVerse Energy":"OmniWorks Industrials",
  "OmniVerse":"OmniWorks",
