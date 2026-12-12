@@ -1,7 +1,9 @@
 /* OmniForge Materials: everything that differs from the shared (Energy-worded) lab. */
-PACK.sector='Materials';PACK.company='OmniForge';
+PACK.sector='Materials';PACK.company='OmniForge';PACK.logs=true;
 PACK.map={
  'OmniVerse Energy Ltd.':'OmniForge Materials Ltd.','OmniVerse Energy':'OmniForge Materials','OmniVerse':'OmniForge','omniverse':'omniforge','LABID':'materials',
+ '617 processes and groups':'549 processes and groups',
+ 'Maintenance work is late, fuel billing loops back, and two executives disagree about why.':'You work across a cement plant in Pune, a steel works in Gary and a chemical site in Rotterdam. Some clinker is off spec, the hot mill burns too much gas, maintenance is late and dealer billing loops back.',
  'an energy company':'a materials company','For an energy company':'For a materials company',
  /* people, from the OmniForge case */
  'Michael Reed':'Thomas van Dijk','michael.reed':'thomas.vandijk','Michael':'Thomas',
