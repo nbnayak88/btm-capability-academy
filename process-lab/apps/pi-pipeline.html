@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Pipeline Builder · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>1. Source data sets</h2><p>Three tables from a fictional billing system.</p><div id="src"></div></div>
+<div class="card"><h2>2. Event collectors</h2><p>For each collector choose the case key and the timestamp column.</p><div id="col"></div>
+<div class="fields"><label class="f">Data model<select id="model"><option>Case-based: order is the case</option><option>Object-based: order as leading object</option><option>Object-based: delivery as leading object</option></select></label><label class="f">Events with the same time<select id="tie"><option>No rule</option><option>Order, then approval, delivery, invoice</option></select></label><label class="f">Customer name<select id="ps"><option>Keep as is</option><option>Pseudonymise</option></select></label></div>
+<div class="bar"><button class="btn pri" id="run">Check and run pipeline</button><button class="btn" id="dl">Download event log (CSV)</button></div></div>
+<div class="card"><h2>3. Health check</h2><div id="hc"><p>Run the pipeline to see the result.</p></div></div><div class="card"><h2>4. Event log</h2><div id="log"></div></div></div><aside><div class="card" id="mission"></div><div class="card"><h2>More</h2><p><a href="../pi.html">All Process Intelligence features</a></p></div></aside></div></main>
+<script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/pi.js"></script><script>
+const $=Lab.$,E=PI.E,F=PI.F;
+Lab.shell('Data Pipeline Builder','Turn source tables into an event log, the step most projects get wrong','../');
+const T={
+orders:{cols:['order_id','customer','created_at','approved_at'],rows:[['SO-1','Asha Traders','2026-03-02 09:00','2026-03-02 11:00'],['SO-2','Bay Fuels','2026-03-02 10:00','2026-03-03 08:00'],['SO-3','Coast Mart','2026-03-03 09:30','2026-03-03 09:30']]},
+deliveries:{cols:['delivery_id','order_ref','delivered_at'],rows:[['DL-1','SO-1','2026-03-03 07:00'],['DL-2','SO-1','2026-03-04 07:00'],['DL-3','SO-2','2026-03-05 10:00'],['DL-4','SO-3','2026-03-03 09:30']]},
+invoices:{cols:['invoice_id','delivery_ref','posted_at'],rows:[['IN-1','DL-1','2026-03-03 16:00'],['IN-2','DL-2','2026-03-04 15:00'],['IN-3','DL-3','2026-03-05 18:00'],['IN-4','DL-4','2026-03-04 09:00']]}};
+const C=[{n:'Create order',t:'orders',key:'order_id',time:'created_at'},{n:'Approve price',t:'orders',key:'order_id',time:'approved_at'},{n:'Deliver fuel',t:'deliveries',key:'order_ref',time:'delivered_at'},{n:'Create invoice',t:'invoices',key:'delivery_ref',time:'posted_at'}];
+$('#src').innerHTML=Object.entries(T).map(([n,t])=>`<h3>${n}</h3>`+PI.table(t.cols,t.rows)).join('');
+$('#col').innerHTML=C.map((c,i)=>`<div class="fields"><b>${E(c.n)} <span class="sr">from ${c.t}</span></b><label class="f">Key column<select data-k="${i}">${PI.opts(['Choose',...T[c.t].cols])}</select></label><label class="f">Timestamp column<select data-t="${i}">${PI.opts(['Choose',...T[c.t].cols])}</select></label></div>`).join('');
+const dl=Object.fromEntries(T.deliveries.rows.map(r=>[r[0],r[1]]));
+let out=[];
+function run(){const issues=[],model=$('#model').value,byDel=model.includes('delivery as');out=[];
+ C.forEach((c,i)=>{const k=$(`[data-k="${i}"]`).value,t=$(`[data-t="${i}"]`).value,tb=T[c.t],ki=tb.cols.indexOf(k),ti=tb.cols.indexOf(t);
+  if(ki<0||ti<0){issues.push(['Error',c.n,'Case key and timestamp are mandatory.']);return}
+  if(!t.endsWith('_at')){issues.push(['Error',c.n,t+' is not a date and time.']);return}
+  if(k!==c.key){issues.push(['Error',c.n,`${k} does not link these rows to an order.`]);return}
+  if(t!==c.time)issues.push(['Warning',c.n,`${t} belongs to a different event.`]);
+  tb.rows.forEach(r=>{let ref=r[ki];const cust=id=>T.orders.rows.find(o=>o[0]===id)[1];
+   let cases;
+   if(!byDel)cases=[c.t==='invoices'?dl[ref]:ref];
+   else cases=c.t==='orders'?T.deliveries.rows.filter(d=>d[1]===ref).map(d=>d[0]):[c.t==='invoices'?ref:r[0]];
+   cases.forEach(id=>{const order=byDel?dl[id]:id,name=cust(order);out.push({case:id,event:c.n,time:r[ti],rank:i,customer:$('#ps').value==='Pseudonymise'?'CUST-'+(T.orders.rows.findIndex(o=>o[1]===name)*37+101):name})})})});
+ const tie=$('#tie').value!=='No rule';
+ out.sort((a,b)=>a.case.localeCompare(b.case)||a.time.localeCompare(b.time)||(tie?a.rank-b.rank:b.rank-a.rank));
+ const same=out.filter((e,i)=>i&&e.case===out[i-1].case&&e.time===out[i-1].time).length;
+ if(same&&!tie)issues.push(['Warning','Event sorting',`${same} events share a timestamp with the one before, so their order is arbitrary.`]);
+ if($('#ps').value!=='Pseudonymise')issues.push(['Info','Privacy','Customer names are loaded in clear text.']);
+ $('#hc').innerHTML=issues.length?PI.table(['Level','Where','Message'],issues):'<p class="ok">No issues found.</p>';
+ const n=new Set(out.map(e=>e.case)).size;
+ $('#log').innerHTML=out.length?`<div class="kpis"><div class="kpi"><b>${n}</b><span>cases</span></div><div class="kpi"><b>${out.length}</b><span>events</span></div></div>`+PI.table(['case_id','event_name','end_time','customer'],out.map(e=>[e.case,e.event,e.time,e.customer]))+(byDel?'<p class="note">One order with two deliveries now repeats its order events in both cases. Counting them would double count: that is why the choice of leading object matters.</p>':''):'<p>No events yet.</p>'}
+$('#run').onclick=run;$('#dl').onclick=()=>{run();if(out.length)Lab.download('event-log.csv',PI.csv([['case_id','event_name','end_time','customer'],...out.map(e=>[e.case,e.event,e.time,e.customer])]),'text/csv')};
+Lab.mission($('#mission'),'pi-pipeline',[
+{q:'Map all four collectors correctly, case-based. How many events are in the log?',a:14,why:'3 orders, 3 approvals, 4 deliveries and 4 invoices.'},
+{q:'Switch the leading object to delivery. How many events now?',a:16,why:'Order SO-1 has two deliveries, so its two order events repeat.'},
+{q:'Which order has two events with the same time as another?',options:['SO-1','SO-2','SO-3'],a:'SO-3',why:'Without a sorting rule, the path for SO-3 is unreliable.'}]);
+</script></body></html>

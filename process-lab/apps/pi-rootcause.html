@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Root Cause Analysis · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Analyse a metric</h2><div class="fields"><label class="f">Event log<select id="ds"><option value="billing">Order to cash (billing)</option><option value="maintenance">Maintenance</option></select></label>
+<label class="f">Metric<select id="m"><option>Average cycle time (days)</option><option>Rework rate (%)</option></select></label>
+<label class="f">Minimum cases in a group<input type="number" id="min" value="15" min="1"></label></div><div class="kpis" id="k"></div><div id="bars"></div></div>
+<div class="card"><h2>Data grid</h2><div id="g"></div><p class="note">Contribution = (group value − overall value) × group cases ÷ all cases. Groups overlap, so contributions do not add up to the total. This is correlation, not proof of cause.</p></div></div><aside><div class="card" id="mission"></div><div class="card"><h2>More</h2><p><a href="../pi.html">All Process Intelligence features</a></p></div></aside></div></main>
+<script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/pi.js"></script><script>
+const $=Lab.$,E=PI.E,F=PI.F;
+Lab.shell('Root Cause Analysis','Which groups of cases pull the metric away from target','../');
+function run(ds,metric,min){const cs=PI.load(ds),f=PI.measures[metric],all=f(cs);
+ const flags=c=>{const l=Object.entries(c.attr).map(([k,v])=>k+' = '+v);['Change price','Check credit','Schedule delivery'].forEach(a=>{if(ds==='billing')l.push((PI.has(c,a)?'has ':'no ')+a)});if(ds==='maintenance')l.push(PI.count(c,'Plan work order')>1?'replanned':'planned once',PI.follows(c,'Assign crew','Sign off safety')?'sign-off late':'sign-off in order');return l};
+ const g=new Map();cs.forEach(c=>{const l=flags(c);l.forEach((a,i)=>{[a,...l.slice(i+1).map(b=>a+' and '+b)].forEach(k=>{if(!g.has(k))g.set(k,[]);g.get(k).push(c)})})});
+ const rows=[...g].filter(([,x])=>x.length>=min&&x.length<cs.length).map(([k,x])=>({k,n:x.length,v:f(x),c:(f(x)-all)*x.length/cs.length})).filter(r=>r.c>0).sort((a,b)=>b.c-a.c);
+ return{cs,all,rows}}
+function draw(){const{cs,all,rows}=run($('#ds').value,$('#m').value,+$('#min').value||1),top=rows.slice(0,12);
+ $('#k').innerHTML=`<div class="kpi"><b>${F(all,2)}</b><span>${E($('#m').value)}, all cases</span></div><div class="kpi"><b>${cs.length}</b><span>cases</span></div>`;
+ $('#bars').innerHTML='<h3>Largest contributions</h3>'+PI.bars(top.slice(0,8).map(r=>[r.k,r.c]),2);
+ $('#g').innerHTML=PI.table(['Group','Cases','Group value','Contribution'],top.map(r=>[r.k,r.n,F(r.v,2),F(r.c,2)]))}
+['ds','m','min'].forEach(i=>$('#'+i).onchange=draw);draw();
+const b=run('billing','Average cycle time (days)',15),r=run('billing','Rework rate (%)',15);
+Lab.mission($('#mission'),'pi-rootcause',[
+{q:'Order to cash, cycle time: which segment is in the top group?',options:['Industrial customer','Retail station'],a:b.rows[0].k.includes('Industrial')?'Industrial customer':'Retail station',why:'Start the conversation with payment terms.'},
+{q:'Order to cash, cycle time: how many cases are in the top group?',a:b.rows[0].n,why:'Size matters as much as the gap.'},
+{q:'Order to cash, rework: which activity drives it?',options:['Change price','Check credit','Schedule delivery'],a:'Change price',why:'Changing price forces a second approval.'}]);
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Atoms and Conformance · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>New process atom</h2><div class="fields"><label class="f">Type<select id="t"><option>Sequence</option><option>Occurrence</option></select></label><label class="f">Source event<select id="a"></select></label><label class="f">Relationship<select id="rel"><option>eventually followed by</option><option>directly followed by</option><option>preceded by</option></select></label><label class="f">Target event<select id="b"></select></label><label class="f">How often source occurs<select id="occ"><option>At least once</option><option>Exactly once</option><option>Never</option></select></label><label class="f">Name<input type="text" id="nm" placeholder="Credit before price"></label></div>
+<div class="bar"><button class="btn pri" id="add">Add atom</button><button class="btn" id="rs">Reset examples</button></div><p id="mean"></p></div>
+<div class="card"><h2>Conformance split (order to cash)</h2><div id="l"></div></div><div class="card"><h2>Cases that break a rule</h2><div id="v"></div></div></div><aside><div class="card" id="mission"></div><div class="card"><h2>More</h2><p><a href="../pi.html">All Process Intelligence features</a></p></div></aside></div></main>
+<script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/pi.js"></script><script>
+const $=Lab.$,E=PI.E,F=PI.F;
+Lab.shell('Process Atoms and Conformance','Write small rules, then measure which cases keep them','../');
+const cs=PI.load('billing'),ac=PI.activities(cs);$('#a').innerHTML=PI.opts(ac,'Check credit');$('#b').innerHTML=PI.opts(ac,'Approve price');
+const seed=[{n:'Credit checked before price approval',t:'Sequence',a:'Approve price',rel:'preceded by',b:'Check credit',occ:'At least once'},{n:'Price is not changed',t:'Occurrence',a:'Change price',occ:'Never'},{n:'Price approved only once',t:'Occurrence',a:'Approve price',occ:'Exactly once'}];
+let atoms=Lab.store.get('pi:atoms',seed);
+/* sequence rules apply to cases that contain the source event */
+function check(c,x){const n=PI.count(c,x.a);if(x.t==='Occurrence')return x.occ==='Never'?n===0:x.occ==='Exactly once'?n===1:n>0;
+ if(!n)return null;const s=c.ev.map(e=>e.act);
+ if(x.rel==='directly followed by')return PI.follows(c,x.a,x.b);if(x.rel==='eventually followed by')return PI.eventually(c,x.a,x.b);
+ const i=s.indexOf(x.a);return s.slice(0,i).includes(x.b)}
+const words=x=>x.t==='Occurrence'?`"${x.a}" occurs ${x.occ.toLowerCase()}`:`when "${x.a}" happens it is ${x.rel} "${x.b}"`;
+function draw(){$('#l').innerHTML=atoms.map((x,i)=>{const r=cs.map(c=>check(c,x)).filter(v=>v!==null),ok=r.filter(Boolean).length;return`<div class="q"><p>${E(x.n)}</p><p class="sr">${E(words(x))}</p>${PI.bars([['Conformant',ok],['Non-conformant',r.length-ok]],0,v=>false)}<button class="btn" data-s="${i}">Show breaking cases</button> <button class="btn" data-d="${i}">Delete</button></div>`}).join('')||'<p>No atoms yet.</p>';
+ $('#l').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{atoms.splice(b.dataset.d,1);save()});
+ $('#l').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const x=atoms[b.dataset.s],bad=cs.filter(c=>check(c,x)===false);$('#v').innerHTML=`<p>${bad.length} cases break "${E(x.n)}".</p>`+PI.table(['Case','Site','Path'],bad.slice(0,15).map(c=>[c.id,c.attr.site,c.key]))})}
+const save=()=>{Lab.store.set('pi:atoms',atoms);draw()};
+const cur=()=>({n:$('#nm').value.trim(),t:$('#t').value,a:$('#a').value,rel:$('#rel').value,b:$('#b').value,occ:$('#occ').value});
+const meaning=()=>{const x=cur();$('#rel').disabled=$('#b').disabled=x.t==='Occurrence';$('#occ').disabled=x.t==='Sequence';$('#mean').textContent='Meaning: '+words(x)+'.'};
+['t','a','rel','b','occ'].forEach(i=>$('#'+i).onchange=meaning);$('#add').onclick=()=>{const x=cur();x.n=x.n||words(x);atoms.push(x);save()};$('#rs').onclick=()=>{atoms=[...seed];save()};meaning();draw();
+Lab.mission($('#mission'),'pi-atoms',[
+{q:'How many cases approve a price without an earlier credit check?',a:cs.filter(c=>check(c,seed[0])===false).length,why:'A control gap, not just a delay.'},
+{q:'How many cases break "price approved only once"?',a:cs.filter(c=>!check(c,seed[2])).length,why:'These went through approval twice.'},
+{q:'Which rule is broken by exactly the same cases as "Price approved only once"?',options:['Price is not changed','Credit checked before price approval'],a:'Price is not changed',why:'Every price change forces a second approval.'}]);
+</script></body></html>

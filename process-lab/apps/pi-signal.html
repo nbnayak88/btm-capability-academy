@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGNAL Practice · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Query editor</h2><div class="bar"><label class="f">Examples<select id="ex"></select></label></div><textarea id="q" rows="7" spellcheck="false" aria-label="Query" style="font-family:monospace"></textarea><div class="bar"><button class="btn pri" id="run">Run</button><span id="msg" role="status"></span></div><div id="out"></div></div>
+<div class="card"><h2>What this practice engine understands</h2><ul>
+<li><code>SELECT</code> columns, <code>COUNT AVG MEDIAN MIN MAX SUM</code>, <code>FILTER (WHERE …)</code>, <code>AS</code></li>
+<li>Columns: <code>case_id</code>, <code>segment</code>, <code>site</code>, <code>order_value</code></li>
+<li>Cycle time: <code>(SELECT LAST(end_time) - FIRST(end_time))</code>, optionally with <code>FILTER (WHERE event_name = '…')</code> on each side</li>
+<li><code>FROM THIS_PROCESS</code> or <code>FROM FLATTEN(THIS_PROCESS)</code> (adds <code>event_name</code>)</li>
+<li><code>WHERE</code> with <code>= != &lt; &gt; &lt;= &gt;=</code>, <code>IN</code>, <code>AND OR NOT</code>, and <code>event_name MATCHES ('A' -> 'B')</code> for directly follows</li>
+<li><code>GROUP BY</code>, <code>ORDER BY</code> a column name or number, <code>LIMIT</code></li></ul>
+<p class="note">A small teaching subset written for this lab, not SAP's engine. Check real queries against the SIGNAL reference.</p></div></div><aside><div class="card" id="mission"></div><div class="card"><h2>More</h2><p><a href="../pi.html">All Process Intelligence features</a></p></div></aside></div></main>
+<script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/pi.js"></script><script>
+const $=Lab.$,E=PI.E,F=PI.F;
+Lab.shell('SIGNAL Practice','Write process queries against an event log','../');
+const cs=PI.load('billing');
+const rowsCase=cs.map(c=>({case_id:c.id,segment:c.attr.segment,site:c.attr.site,order_value:c.value,_c:c}));
+const rowsFlat=rowsCase.flatMap(r=>r._c.ev.map(e=>({...r,event_name:e.act,_e:e})));
+function lex(s){const re=/\s*('(?:[^']|'')*'|"[^"]*"|->|!=|<>|<=|>=|[(),=<>*\-]|\d+(?:\.\d+)?|[A-Za-z_]\w*|;|\S)/g,t=[];let m;s=s.trim();while((m=re.exec(s)))t.push(m[1]);return t.filter(x=>x!==';')}
+const AGG=['COUNT','AVG','MEDIAN','MIN','MAX','SUM'];
+function run(src){const t=lex(src);let i=0,flat=false;
+ const up=()=>(t[i]||'').toUpperCase(),take=()=>t[i++];
+ const eat=w=>{if(up()!==w)throw Error(`Expected ${w} but found ${t[i]||'the end'}`);i++};
+ const str=()=>{const x=take()||'';if(x[0]!=="'")throw Error(`Expected a text value in single quotes, found ${x||'the end'}`);return x.slice(1,-1).replace(/''/g,"'")};
+ const lit=()=>(t[i]||'')[0]==="'"?str():(()=>{const x=take(),n=Number(x);if(x===undefined||isNaN(n))throw Error(`Expected a value, found ${x}`);return n})();
+ const col=()=>{const x=take()||'',k=x.replace(/"/g,'').toLowerCase();if(!['case_id','segment','site','order_value','event_name'].includes(k))throw Error(`Unknown column ${x}`);return k};
+ const need=(k,r)=>{if(k==='event_name'&&!('event_name' in r))throw Error('event_name is an event column: use it in MATCHES, inside the cycle-time subquery, or FROM FLATTEN(THIS_PROCESS)');return r[k]};
+ /* conditions */
+ const or=()=>{let a=and();while(up()==='OR'){i++;const b=and(),x=a;a=r=>x(r)||b(r)}return a};
+ const and=()=>{let a=not();while(up()==='AND'){i++;const b=not(),x=a;a=r=>x(r)&&b(r)}return a};
+ const not=()=>{if(up()==='NOT'){i++;const a=not();return r=>!a(r)}if(t[i]==='('){i++;const a=or();eat(')');return a}return cmp()};
+ const cmp=()=>{const k=col();
+  if(up()==='MATCHES'){i++;eat('(');const seq=[str()];while(t[i]==='->'){i++;seq.push(str())}eat(')');if(k!=='event_name')throw Error('MATCHES works on event_name');return r=>{if('_e' in r)throw Error('MATCHES needs nested events: remove FLATTEN');const a=r._c.ev.map(e=>e.act);return a.some((_,p)=>seq.every((s,j)=>a[p+j]===s))}}
+  if(up()==='IN'){i++;eat('(');const v=[lit()];while(t[i]===','){i++;v.push(lit())}eat(')');return r=>v.includes(need(k,r))}
+  const op=take(),v=lit(),f={'=':(a,b)=>a===b,'!=':(a,b)=>a!==b,'<>':(a,b)=>a!==b,'<':(a,b)=>a<b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'>=':(a,b)=>a>=b}[op];if(!f)throw Error(`Unknown operator ${op}`);return r=>f(need(k,r),v)};
+ const filt=()=>{if(up()!=='FILTER')return null;i++;eat('(');eat('WHERE');const c=or();eat(')');return c};
+ /* expressions: column, *, or cycle-time subquery */
+ const side=()=>{const fn=up();if(fn!=='FIRST'&&fn!=='LAST')throw Error('Use FIRST(end_time) or LAST(end_time)');i++;eat('(');eat('END_TIME');eat(')');let name=null;if(up()==='FILTER'){i++;eat('(');eat('WHERE');eat('EVENT_NAME');eat('=');name=str();eat(')')}return r=>{const e=r._c.ev.filter(x=>!name||x.act===name);return e.length?(fn==='FIRST'?e[0]:e[e.length-1]).end:null}};
+ const expr=()=>{if(t[i]==='*'){i++;return{f:()=>1,name:'*'}}
+  if(t[i]==='('){i++;eat('SELECT');const a=side();eat('-');const b=side();eat(')');return{f:r=>{const x=a(r),y=b(r);return x===null||y===null?null:x-y},name:'duration',dur:true}}
+  const k=col();return{f:r=>need(k,r),name:k}};
+ const item=()=>{let o;if(AGG.includes(up())){const agg=take().toUpperCase();eat('(');const x=expr();eat(')');const w=filt();o={agg,x,w,name:agg.toLowerCase()+'('+x.name+')',dur:x.dur&&agg!=='COUNT'}}else{const x=expr();o={x,name:x.name,dur:x.dur}}if(up()==='AS'){i++;o.name=take().replace(/"/g,'')}return o};
+ eat('SELECT');const items=[item()];while(t[i]===','){i++;items.push(item())}
+ eat('FROM');if(up()==='FLATTEN'){i++;eat('(');eat('THIS_PROCESS');eat(')');flat=true}else eat('THIS_PROCESS');
+ let rows=flat?rowsFlat:rowsCase,where=null,gb=[],ob=null,limit=null;
+ if(up()==='WHERE'){i++;where=or()}
+ if(up()==='GROUP'){i++;eat('BY');const g=()=>{const x=t[i];if(/^\d+$/.test(x)){i++;return items[x-1].x.f}const k=col();return r=>need(k,r)};gb.push(g());while(t[i]===','){i++;gb.push(g())}}
+ if(up()==='ORDER'){i++;eat('BY');const x=take().replace(/"/g,'');const c=/^\d+$/.test(x)?x-1:items.findIndex(o=>o.name.toLowerCase()===x.toLowerCase());if(c<0||c>=items.length)throw Error('ORDER BY must name a selected column');let desc=false;if(up()==='DESC'){i++;desc=true}else if(up()==='ASC')i++;ob={c,desc}}
+ if(up()==='LIMIT'){i++;limit=Number(take())}
+ if(i<t.length)throw Error(`Not supported here: ${t.slice(i,i+3).join(' ')}`);
+ if(where)rows=rows.filter(where);
+ const aggOne=(o,g)=>{let v=(o.w?g.filter(o.w):g).map(o.x.f).filter(x=>x!==null);if(o.agg==='COUNT')return v.length;if(!v.length)return null;
+  return o.agg==='AVG'?PI.mean(v):o.agg==='MEDIAN'?PI.median(v):o.agg==='MIN'?Math.min(...v):o.agg==='MAX'?Math.max(...v):v.reduce((a,b)=>a+b,0)};
+ let out;
+ if(items.some(o=>o.agg)){if(!gb.length&&items.some(o=>!o.agg))throw Error('Mixing columns and aggregates needs GROUP BY');
+  const g=new Map();rows.forEach(r=>{const k=JSON.stringify(gb.map(f=>f(r)));if(!g.has(k))g.set(k,[]);g.get(k).push(r)});if(!gb.length&&!g.size)g.set('[]',[]);
+  out=[...g.values()].map(x=>items.map(o=>o.agg?aggOne(o,x):o.x.f(x[0])))}
+ else out=rows.map(r=>items.map(o=>o.x.f(r)));
+ if(ob)out.sort((a,b)=>{const x=a[ob.c],y=b[ob.c];return(x<y?-1:x>y?1:0)*(ob.desc?-1:1)});
+ const total=out.length;out=out.slice(0,limit??200);
+ return{head:items.map(o=>o.name),rows:out,total,dur:items.map(o=>!!o.dur)}}
+const show=(v,d)=>v===null?'NULL':d?`${Math.floor(v/24)}d ${Math.floor(v%24)}h`:typeof v==='number'?F(v,2):v;
+const ex={
+'Count all cases':'SELECT COUNT(case_id) AS "Cases"\nFROM THIS_PROCESS',
+'Cases by segment':'SELECT segment, COUNT(case_id) AS cases, SUM(order_value) AS value\nFROM THIS_PROCESS\nGROUP BY segment\nORDER BY cases DESC',
+'Rework pattern':"SELECT COUNT(case_id) FILTER (WHERE event_name MATCHES ('Approve price' -> 'Change price')) AS changed\nFROM THIS_PROCESS",
+'Days from invoice to payment':"SELECT site, COUNT(case_id) AS orders,\n MEDIAN((SELECT LAST(end_time) FILTER (WHERE event_name = 'Receive payment') - LAST(end_time) FILTER (WHERE event_name = 'Create invoice'))) AS wait\nFROM THIS_PROCESS\nGROUP BY site\nORDER BY wait DESC",
+'Events per activity':'SELECT event_name, COUNT(case_id) AS events\nFROM FLATTEN(THIS_PROCESS)\nGROUP BY event_name\nORDER BY events DESC'};
+$('#ex').innerHTML=PI.opts(Object.keys(ex));
+function go(){try{const r=run($('#q').value);$('#msg').textContent=`${r.total} row${r.total===1?'':'s'}`;$('#msg').className='ok';$('#out').innerHTML=PI.table(r.head,r.rows.map(x=>x.map((v,j)=>show(v,r.dur[j]))))}catch(e){$('#msg').textContent=e.message;$('#msg').className='bad';$('#out').innerHTML=''}}
+$('#ex').onchange=()=>{$('#q').value=ex[$('#ex').value];go()};$('#run').onclick=go;$('#q').value=Lab.store.get('pi:q',ex['Count all cases']);$('#q').onchange=()=>Lab.store.set('pi:q',$('#q').value);go();
+window.signal=run;
+Lab.mission($('#mission'),'pi-signal',[
+{q:'Write a query: how many cases are in India?',a:cs.filter(c=>c.attr.site==='India').length,why:"WHERE site = 'India'."},
+{q:'How many cases have Check credit directly followed by Approve price?',a:cs.filter(c=>PI.follows(c,'Check credit','Approve price')).length,why:'MATCHES with -> tests direct succession.'},
+{q:'How many "Approve price" events are there? (not cases)',a:rowsFlat.filter(r=>r.event_name==='Approve price').length,why:'FLATTEN gives one row per event.'}]);
+</script></body></html>

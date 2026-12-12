@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Value Cases · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Value case</h2><div class="fields"><label class="f">Value driver<select id="d"><option>Reduce days sales outstanding</option><option>Reduce price-change rework</option></select></label><label class="f">Name<input type="text" id="n" value="My value case"></label></div>
+<div id="inputs" class="fields"></div><div class="kpis" id="k"></div><pre id="f"></pre><div class="bar"><button class="btn pri" id="save">Save value case</button></div></div>
+<div class="card"><h2>Saved value cases</h2><div id="s"></div></div><div class="card"><h2>Value progression</h2><p>Baseline against the target, week by week.</p><div id="p"></div></div></div><aside><div class="card" id="mission"></div><div class="card"><h2>More</h2><p><a href="../pi.html">All Process Intelligence features</a></p></div></aside></div></main>
+<script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/pi.js"></script><script>
+const $=Lab.$,E=PI.E,F=PI.F;
+Lab.shell('Value Cases','Turn a process metric into a money estimate you can defend','../');
+const cs=PI.load('billing'),paid=c=>{const a=c.ev.find(e=>e.act==='Create invoice'),b=c.ev.find(e=>e.act==='Receive payment');return a&&b?(b.end-a.end)/24:null};
+const revenue=cs.reduce((s,c)=>s+c.value,0),span=(Math.max(...cs.map(c=>c.ev[c.ev.length-1].end))-Math.min(...cs.map(c=>c.ev[0].start)))/24,annual=Math.round(revenue/span*365);
+const dso=+PI.mean(cs.map(paid).filter(x=>x!==null)).toFixed(2),rw=+(cs.filter(c=>PI.has(c,'Change price')).length/cs.length*100).toFixed(2);
+const drivers={
+'Reduce days sales outstanding':{area:'Working capital (one-time)',base:dso,unit:'days from invoice to payment',target:+(dso*.85).toFixed(1),fields:[['annual','Annual invoiced value (USD)',annual],['rate','Cost of capital % (your assumption)',8]],calc:(b,t,a)=>{const freed=(b-t)*a.annual/365;return{value:freed,extra:['Yearly interest saved',freed*a.rate/100],formula:`cash released = (${F(b,2)} − ${F(t,2)}) days × ${F(a.annual,0)} ÷ 365 = ${F(freed,0)} USD`}}},
+'Reduce price-change rework':{area:'Profit and loss (recurring)',base:rw,unit:'% of orders with a price change',target:+(rw/2).toFixed(1),fields:[['orders','Orders per year',Math.round(cs.length/span*365)],['cost','Cost per rework (USD, your assumption)',45]],calc:(b,t,a)=>{const v=(b-t)/100*a.orders*a.cost;return{value:v,extra:['Reworks avoided a year',(b-t)/100*a.orders],formula:`yearly saving = (${F(b,2)}% − ${F(t,2)}%) × ${F(a.orders,0)} orders × ${F(a.cost,0)} = ${F(v,0)} USD`}}}};
+let cur;
+function inputs(){const d=drivers[$('#d').value];$('#inputs').innerHTML=`<label class="f">Baseline (${E(d.unit)})<input type="number" value="${d.base}" disabled></label><label class="f">Target<input type="number" id="t" value="${d.target}" step="0.1"></label>`+d.fields.map(([k,l,v])=>`<label class="f">${E(l)}<input type="number" data-k="${k}" value="${v}"></label>`).join('');$('#inputs').oninput=calc;calc()}
+function calc(){const d=drivers[$('#d').value],a={};document.querySelectorAll('[data-k]').forEach(x=>a[x.dataset.k]=+x.value);const t=+$('#t').value,r=d.calc(d.base,t,a);cur={name:$('#n').value,driver:$('#d').value,area:d.area,base:d.base,target:t,value:r.value};
+ $('#k').innerHTML=`<div class="kpi"><b>${F(r.value,0)}</b><span>Potential value, USD</span></div><div class="kpi"><b>${F(r.extra[1],0)}</b><span>${E(r.extra[0])}</span></div><div class="kpi"><b>${E(d.area)}</b><span>Impact area</span></div>`;$('#f').textContent=r.formula;
+ const weeks=[...PI.group(cs,c=>c.week)].sort((x,y)=>x[0].localeCompare(y[0]));$('#p').innerHTML=PI.bars(weeks.map(([w,x])=>[w,$('#d').value.includes('days')?PI.mean(x.map(paid).filter(v=>v!==null)):x.filter(c=>PI.has(c,'Change price')).length/x.length*100]),1,v=>v>t)+'<p class="sr">Red weeks miss the target.</p>'}
+function list(){const l=Lab.store.get('pi:value',[]);$('#s').innerHTML=l.length?PI.table(['Name','Driver','Impact','Baseline','Target','Potential USD'],l.map(x=>[x.name,x.driver,x.area,F(x.base,2),F(x.target,2),F(x.value,0)])):'<p>Nothing saved yet.</p>'}
+$('#d').onchange=inputs;$('#save').onclick=()=>{cur.name=$('#n').value;const l=Lab.store.get('pi:value',[]);l.unshift(cur);Lab.store.set('pi:value',l.slice(0,10));list()};inputs();list();
+Lab.mission($('#mission'),'pi-value',[
+{q:'What is the baseline for days from invoice to payment? (one decimal)',a:+dso.toFixed(1),tol:.06,why:'The baseline comes from the data, not from opinion.'},
+{q:'Is cash released from faster payment a one-time or recurring gain?',options:['One-time','Recurring'],a:'One-time',why:'Working capital is released once.'},
+{q:'With a target of 4 days, how much cash is released? (USD, within 1%)',a:(dso-4)*annual/365,tol:(dso-4)*annual/365*.01,why:'Days saved × daily invoiced value.'}]);
+</script></body></html>

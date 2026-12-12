@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analysis Workflows · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Set up a workflow</h2><div class="fields"><label class="f">Name<input type="text" id="n" value="Price change alert"></label><label class="f">Query result<select id="m"><option>Orders with a price change</option><option>Orders without a credit check</option><option>Average days order to payment</option></select></label><label class="f">Condition<select id="op"><option>is above</option><option>is below</option></select></label><label class="f">Threshold<input type="number" id="th" value="50"></label><label class="f">Action<select id="a"><option>Email</option><option>Microsoft Teams message</option><option>Webhook</option><option>SAP Cloud Integration message</option><option>SAP Build Process Automation start</option><option>SAP Event Mesh message</option></select></label><label class="f">Runs<select id="when"><option>When new data is uploaded</option><option>Daily at 06:00 UTC</option><option>Weekly on Monday 06:00 UTC</option></select></label></div>
+<div class="bar"><button class="btn pri" id="run">Run now</button><button class="btn" id="clr">Clear history</button></div><h3>Message preview</h3><pre id="pv"></pre></div>
+<div class="card"><h2>Run history</h2><div id="h"></div></div><p class="note">Simulation only: nothing is sent from this page.</p></div><aside><div class="card" id="mission"></div><div class="card"><h2>More</h2><p><a href="../pi.html">All Process Intelligence features</a></p></div></aside></div></main>
+<script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/pi.js"></script><script>
+const $=Lab.$,E=PI.E,F=PI.F;
+Lab.shell('Analysis Workflows','Watch the data and trigger an action when a condition is met','../');
+const cs=PI.load('billing'),q={'Orders with a price change':cs.filter(c=>PI.has(c,'Change price')).length,'Orders without a credit check':cs.filter(c=>!PI.has(c,'Check credit')).length,'Average days order to payment':+PI.mean(cs.map(c=>c.days)).toFixed(2)};
+const met=()=>{const v=q[$('#m').value],t=+$('#th').value;return $('#op').value==='is above'?v>t:v<t};
+const msg=()=>{const v=q[$('#m').value],body={workflow:$('#n').value,query:$('#m').value,result:v,condition:$('#op').value+' '+$('#th').value,conditionMet:met()};const a=$('#a').value;
+ return a==='Email'||a.includes('Teams')?`${a}\nSubject: ${body.workflow}\n${body.query}: ${v} (${met()?'condition met':'condition not met'})`:`${a} payload\n`+JSON.stringify(body,null,2)};
+function hist(){const l=Lab.store.get('pi:wf',[]);$('#h').innerHTML=l.length?PI.table(['When','Workflow','Result','Outcome'],l):'<p>No runs yet.</p>'}
+const pv=()=>$('#pv').textContent=msg();['n','m','op','th','a','when'].forEach(i=>$('#'+i).oninput=pv);
+$('#run').onclick=()=>{const l=Lab.store.get('pi:wf',[]);l.unshift([new Date().toLocaleString('en-IN'),$('#n').value,q[$('#m').value],met()?$('#a').value+' would be triggered':'No action']);Lab.store.set('pi:wf',l.slice(0,15));pv();hist()};$('#clr').onclick=()=>{Lab.store.set('pi:wf',[]);hist()};pv();hist();
+Lab.mission($('#mission'),'pi-workflow',[
+{q:'How many orders had a price change?',a:q['Orders with a price change'],why:'Run the workflow and read the result.'},
+{q:'With "is above 100", does the price change workflow trigger?',options:['Yes','No'],a:q['Orders with a price change']>100?'Yes':'No',why:'Set thresholds so alerts stay rare and useful.'},
+{q:'Who should own the alert?',options:['Process owner','Nobody, it is automatic'],a:'Process owner',why:'An alert without an owner is noise.'}]);
+</script></body></html>

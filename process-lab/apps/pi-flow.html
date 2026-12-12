@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Flow and Indicators · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Order to cash flow</h2><div class="fields"><label class="f">Site<select id="s"></select></label><label class="f">Segment<select id="g"></select></label><label class="f">Show<select id="u"><option>Number of orders</option><option>Value (USD)</option></select></label></div><div class="grid" id="flow"></div></div>
+<div class="card"><h2>Stage detail</h2><div id="det"><p>Choose a stage above.</p></div></div>
+<div class="card"><h2>Performance indicators</h2><div id="kpi"></div></div>
+<div class="card"><h2>Company benchmark by site</h2><div id="bm"></div></div>
+<div class="card"><h2>Trend of blockers by start week</h2><div id="tr"></div></div></div><aside><div class="card" id="mission"></div><div class="card"><h2>More</h2><p><a href="../pi.html">All Process Intelligence features</a></p></div></aside></div></main>
+<script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/pi.js"></script><script>
+const $=Lab.$,E=PI.E,F=PI.F;
+Lab.shell('Process Flow and Indicators','The ready-made view: stages, blockers, benchmarks, recommendations','../');
+const all=PI.load('billing');
+$('#s').innerHTML=PI.opts(['All sites','India','USA','Netherlands']);$('#g').innerHTML=PI.opts(['All segments','Retail station','Industrial customer']);
+const stages=[['Order received','Receive order'],['Price approved','Approve price'],['Fuel delivered','Deliver fuel'],['Invoice created','Create invoice'],['Payment received','Receive payment']];
+const at=(c,a)=>[...c.ev].reverse().find(e=>e.act===a);
+const lead=(cs,i)=>PI.mean(cs.map(c=>{const a=at(c,stages[i-1][1]),b=at(c,stages[i][1]);return a&&b?(b.end-a.end)/24:null}).filter(x=>x!==null));
+const blockers=[
+ {n:'Price changed after approval',stage:1,f:c=>PI.has(c,'Change price'),rec:'Lock price after approval, and send changes through a controlled condition update.',own:'Pricing lead',inn:'Automated price determination with approval limits'},
+ {n:'No credit check on the order',stage:1,f:c=>!PI.has(c,'Check credit'),rec:'Switch on the automatic credit check for every order type that carries credit risk.',own:'Credit controller',inn:'Risk-based credit management'},
+ {n:'Payment more than 7 days after invoice',stage:4,f:c=>{const a=at(c,'Create invoice'),b=at(c,'Receive payment');return b.end-a.end>168},rec:'Review payment terms, and start reminders before the due date.',own:'Receivables lead',inn:'Predictive collections worklist'}];
+let cs;
+function draw(){const s=$('#s').value,g=$('#g').value,val=$('#u').value.startsWith('Value');cs=all.filter(c=>(s==='All sites'||c.attr.site===s)&&(g==='All segments'||c.attr.segment===g));
+ const amt=x=>val?x.reduce((a,c)=>a+c.value,0):x.length;
+ $('#flow').innerHTML=stages.map(([n,a],i)=>{const got=cs.filter(c=>PI.has(c,a));const bl=blockers.filter(b=>b.stage===i).map(b=>`<p class="warn">${E(b.n)}: ${F(amt(cs.filter(b.f)),0)}</p>`).join('');return`<div class="card"><h3>${E(n)}</h3><div class="kpi"><b>${F(amt(got),0)}</b><span>${F(amt(got)/(amt(cs)||1)*100)}% reached this stage</span></div><p class="sr">${i?F(lead(cs,i))+' days from previous stage':'Start of the flow'}</p>${bl}<button class="btn" data-i="${i}">Open</button></div>`}).join('');
+ $('#flow').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>detail(+b.dataset.i));
+ const kp=[['Orders created (throughput)',cs.length],['Days order to payment',PI.mean(cs.map(c=>c.days))],['Price-change rate %',cs.filter(blockers[0].f).length/(cs.length||1)*100],['Orders without credit check',cs.filter(blockers[1].f).length],['Payments over 7 days',cs.filter(blockers[2].f).length]];
+ $('#kpi').innerHTML=PI.table(['Indicator','Value'],kp.map(([a,b])=>[a,F(b)]));
+ $('#bm').innerHTML=PI.table(['Site',...blockers.map(b=>b.n+' %'),'Avg days'],['India','USA','Netherlands'].map(site=>{const x=all.filter(c=>c.attr.site===site&&(g==='All segments'||c.attr.segment===g));return[site,...blockers.map(b=>F(x.filter(b.f).length/(x.length||1)*100)),F(PI.mean(x.map(c=>c.days)))]}))+'<p class="sr">Industry benchmarks are not included: this lab has no external peer data.</p>';
+ const w=[...PI.group(cs,c=>c.week)].sort((a,b)=>a[0].localeCompare(b[0]));$('#tr').innerHTML=PI.table(['Week',...blockers.map(b=>b.n)],w.map(([k,x])=>[k,...blockers.map(b=>x.filter(b.f).length)]))}
+function detail(i){const[n,a]=stages[i],bl=blockers.filter(b=>b.stage===i);
+ let h=`<h3>${E(n)}</h3>`+(bl.length?bl.map(b=>{const x=cs.filter(b.f);return`<div class="q"><p>${E(b.n)}: ${x.length} orders</p><p><b>Correction recommendation</b> (${E(b.own)}): ${E(b.rec)}</p><p><b>Innovation idea:</b> ${E(b.inn)}</p>${PI.table(['Order','Site','Segment','Value USD'],x.slice(0,6).map(c=>[c.id,c.attr.site,c.attr.segment,F(c.value,0)]))}<button class="btn" data-n="${blockers.indexOf(b)}">Download detail list (CSV)</button></div>`}).join(''):'<p>No frequent blocker on this stage.</p>');
+ const v=Mine.variants(cs.filter(c=>PI.has(c,a))).slice(0,4);h+='<h3>Execution variants through this stage</h3>'+PI.table(['Cases','Avg days','Path'],v.map(x=>[x.n,F(x.cycle/24),x.key]));
+ $('#det').innerHTML=h;$('#det').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>Lab.download('detail-list.csv',PI.csv([['order','site','segment','value_usd'],...cs.filter(blockers[b.dataset.n].f).map(c=>[c.id,c.attr.site,c.attr.segment,c.value])]),'text/csv'))}
+['s','g','u'].forEach(i=>$('#'+i).onchange=()=>{draw();$('#det').innerHTML='<p>Choose a stage above.</p>'});draw();
+Lab.mission($('#mission'),'pi-flow',[
+{q:'All orders: how many had their price changed after approval?',a:all.filter(blockers[0].f).length,why:'A frequent blocker on the pricing stage.'},
+{q:'India: how many orders had no credit check?',a:all.filter(c=>c.attr.site==='India'&&blockers[1].f(c)).length,why:'Use the site filter, then read the indicator.'},
+{q:'Which segment has the payments over 7 days?',options:['Industrial customer','Retail station'],a:'Industrial customer',why:'Filter by segment before blaming a site.'}]);
+</script></body></html>

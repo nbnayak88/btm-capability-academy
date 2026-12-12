@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Workbench · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="../assets/lab.css"></head>
+<body><main><div class="cols"><div><div class="card"><h2>Scope</h2><div class="fields">
+<label class="f">Event log<select id="ds"><option value="billing">Order to cash (billing)</option><option value="maintenance">Maintenance</option></select></label>
+<label class="f">Attribute filter<select id="fa"></select></label>
+<label class="f">Cases that contain<select id="fc"></select></label>
+<label class="f">Cases without<select id="fx"></select></label>
+<label class="f">Directly follows: from<select id="f1"></select></label>
+<label class="f">to<select id="f2"></select></label>
+<label class="f">Minimum cycle time (days)<input type="number" id="fmin" min="0" value="0"></label></div>
+<div class="bar"><button class="btn" id="clear">Clear filters</button><span id="scope"></span></div><div class="kpis" id="kpis"></div></div>
+<div class="card"><h2>Widget builder</h2><div class="fields">
+<label class="f">Measure<select id="wm"></select></label><label class="f">Break down by<select id="wd"></select></label>
+<label class="f">Visualisation<select id="wv"></select></label><label class="f">Threshold (red above)<input type="number" id="wt"></label></div>
+<div class="bar"><button class="btn pri" id="add">Add to dashboard</button></div><div id="preview"></div></div>
+<div id="dash"></div>
+<div class="card"><h2>Variant explorer</h2><div id="var"></div></div>
+<div class="card"><h2>Process discovery</h2><label>Paths shown: <b id="pv"></b><input type="range" id="paths" min="10" max="100" step="5" value="80"></label><div class="stage" id="map"></div><p class="note">Red lines go back to an earlier step. The slider hides rare paths.</p></div>
+<div class="card"><h2>Insights</h2><div class="bar"><button class="btn pri" id="auto">Find outliers</button><input type="text" id="note" placeholder="Write what you see" aria-label="Insight text"><button class="btn" id="cap">Capture insight</button></div><div id="ins"></div></div></div><aside><div class="card" id="mission"></div><div class="card"><h2>More</h2><p><a href="../pi.html">All Process Intelligence features</a></p></div></aside></div></main>
+<script src="../assets/data.js"></script><script src="../assets/mining.js"></script><script src="../assets/lab.js"></script><script src="../assets/pi.js"></script><script>
+const $=Lab.$,E=PI.E,F=PI.F;
+Lab.shell('Dashboard Workbench','Filter, build widgets, explore variants and capture insights','../');
+let all,cs,widgets=Lab.store.get('pi:widgets',[]);
+const dims={'Site':c=>c.attr.site,'Segment or crew':c=>c.attr.segment||c.attr.crew,'Start week':c=>c.week,'Activity':c=>[...new Set(c.ev.map(e=>e.act))],'Variant':c=>'V'+(vid.indexOf(c.key)+1)};
+const viz=['Bar chart','Table','Value','Pie chart','Line chart','Histogram','Box plot','Heat map'];
+let vid=[];
+$('#wm').innerHTML=PI.opts(Object.keys(PI.measures));$('#wd').innerHTML=PI.opts(Object.keys(dims));$('#wv').innerHTML=PI.opts(viz);
+function reset(){all=PI.load($('#ds').value);vid=Mine.variants(all).map(v=>v.key);const ac=['Any',...PI.activities(all)];['fc','fx','f1','f2'].forEach(i=>$('#'+i).innerHTML=PI.opts(ac));
+ const at=['All cases'];Object.keys(all[0].attr).forEach(k=>[...new Set(all.map(c=>c.attr[k]))].sort().forEach(v=>at.push(k+' = '+v)));$('#fa').innerHTML=PI.opts(at);$('#fmin').value=0;draw()}
+function filter(){const a=$('#fa').value,fc=$('#fc').value,fx=$('#fx').value,f1=$('#f1').value,f2=$('#f2').value,m=+$('#fmin').value||0;
+ const[k,v]=a.split(' = ');return all.filter(c=>(!v||c.attr[k]===v)&&(fc==='Any'||PI.has(c,fc))&&(fx==='Any'||!PI.has(c,fx))&&(f1==='Any'||f2==='Any'||PI.follows(c,f1,f2))&&c.days>=m)}
+const pie=rows=>{const tot=rows.reduce((s,r)=>s+r[1],0)||1,col=['#2E5A12','#78B62E','#92D337','#0B0B0B','#bfe58a','#57732f','#d9efb8','#8aa06a'];let a=0;
+ const seg=rows.slice(0,8).map(([l,v],i)=>{const a0=a;a+=v/tot*100;return`<circle r="15.9" cx="21" cy="21" fill="none" stroke="${col[i]}" stroke-width="10" stroke-dasharray="${v/tot*100} ${100-v/tot*100}" stroke-dashoffset="${25-a0}"/>`}).join('');
+ return`<svg viewBox="0 0 42 42" style="width:180px" role="img" aria-label="Pie chart">${seg}</svg>`+PI.table(['Group','Share %'],rows.map(r=>[r[0],F(r[1]/tot*100)]))};
+function render(w,d){const{m,dim,v,t}=w,fn=PI.measures[m],over=x=>t!==''&&x>+t;
+ if(!d.length)return'<p>No cases match the filters.</p>';
+ if(v==='Value'){const x=fn(d);return`<div class="kpis"><div class="kpi"><b class="${over(x)?'bad':''}">${F(x)}</b><span>${E(m)}</span></div></div>`}
+ if(v==='Histogram'||v==='Box plot'){const days=d.map(c=>c.days);if(v==='Box plot'){const g=[...PI.group(d,dims[dim])].slice(0,12);return PI.table([dim,'Min','Q1','Median','Q3','Max'],g.map(([k,x])=>{const a=x.map(c=>c.days);return[k,...[0,.25,.5,.75,1].map(p=>F(PI.q(a,p)))]}))+'<p class="sr">Box plot values are cycle time in days.</p>'}
+  const lo=Math.min(...days),hi=Math.max(...days),n=8,step=(hi-lo)/n||1,b=Array(n).fill(0);days.forEach(x=>b[Math.min(n-1,Math.floor((x-lo)/step))]++);return PI.bars(b.map((c,i)=>[`${F(lo+i*step)} to ${F(lo+(i+1)*step)} d`,c]),0)}
+ let rows=[...PI.group(d,dims[dim])].map(([k,x])=>[k,fn(x)]);
+ rows=dim==='Start week'?rows.sort((a,b)=>a[0].localeCompare(b[0])):rows.sort((a,b)=>b[1]-a[1]).slice(0,12);
+ if(v==='Table')return PI.table([dim,m],rows.map(r=>[r[0],F(r[1])]),(i,j)=>j&&over(rows[i][1])?'over':'');
+ if(v==='Pie chart')return pie(rows);
+ if(v==='Line chart'){const max=Math.max(...rows.map(r=>r[1]),1),n=rows.length;return`<div class="scroll"><svg viewBox="0 0 620 200" style="width:100%;min-width:420px" role="img" aria-label="Line chart"><polyline fill="none" stroke="#2E5A12" stroke-width="3" points="${rows.map((r,i)=>`${30+i*560/Math.max(1,n-1)},${170-r[1]/max*140}`).join(' ')}"/>${rows.map((r,i)=>`<circle cx="${30+i*560/Math.max(1,n-1)}" cy="${170-r[1]/max*140}" r="4" fill="${over(r[1])?'#b3261e':'#78B62E'}"/><text x="${30+i*560/Math.max(1,n-1)}" y="190" font-size="10" text-anchor="middle">${E(r[0])}</text>`).join('')}<text x="4" y="20" font-size="10">${F(max)}</text></svg></div>`}
+ if(v==='Heat map'){const other=dim==='Site'?'Segment or crew':'Site',cols=[...new Set(d.map(dims[other]))].sort(),body=rows.map(r=>r[0]),g=PI.group(d,dims[dim]),vals=body.map(k=>cols.map(c=>{const x=g.get(k).filter(y=>dims[other](y)===c);return x.length?fn(x):0})),max=Math.max(...vals.flat(),1);
+  return`<div class="scroll"><table><tr><th>${E(dim)}</th>${cols.map(c=>`<th>${E(c)}</th>`).join('')}</tr>${body.map((k,i)=>`<tr><td>${E(k)}</td>${vals[i].map(x=>`<td style="background:rgba(120,182,46,${(x/max*.8).toFixed(2)})">${F(x)}</td>`).join('')}</tr>`).join('')}</table></div>`}
+ return PI.bars(rows,1,over)}
+const spec=()=>({m:$('#wm').value,dim:$('#wd').value,v:$('#wv').value,t:$('#wt').value});
+function dash(){$('#dash').innerHTML=widgets.map((w,i)=>`<div class="card"><div class="bar"><h2 style="margin:0">${E(w.m)}${w.v==='Value'?'':' by '+E(w.dim)}</h2><button class="btn" data-x="${i}">Export CSV</button><button class="btn" data-r="${i}">Remove</button></div>${render(w,cs)}</div>`).join('');
+ $('#dash').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{widgets.splice(b.dataset.r,1);Lab.store.set('pi:widgets',widgets);dash()});
+ $('#dash').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const w=widgets[b.dataset.x];Lab.download('widget.csv',PI.csv([[w.dim,w.m],...[...PI.group(cs,dims[w.dim])].map(([k,x])=>[k,PI.measures[w.m](x).toFixed(2)])]),'text/csv')})}
+function draw(){cs=filter();$('#scope').textContent=`${cs.length} of ${all.length} cases in scope`;
+ $('#kpis').innerHTML=Object.entries(PI.measures).map(([k,f])=>`<div class="kpi"><b>${F(f(cs))}</b><span>${E(k)}</span></div>`).join('');
+ $('#preview').innerHTML=render(spec(),cs);dash();
+ const vs=Mine.variants(cs).slice(0,8);$('#var').innerHTML=PI.table(['Variant','Cases','Share %','Avg days','Path'],vs.map(v=>['V'+(vid.indexOf(v.key)+1),v.n,F(v.share),F(v.cycle/24),v.key]));
+ map()}
+function map(){$('#pv').textContent=$('#paths').value+'%';$('#map').innerHTML=cs.length?PI.dfg(cs,+$('#paths').value):''}
+function insights(){const l=Lab.store.get('pi:insights',[]);$('#ins').innerHTML=l.length?PI.table(['Insight','Data set','Filters','Cases','Avg days'],l.map(x=>[x.t,x.ds,x.f,x.n,F(x.d)])):'<p>No insights captured yet.</p>'}
+const active=()=>['fa','fc','fx','f1','f2'].map(i=>$('#'+i).value).filter(v=>v!=='Any'&&v!=='All cases').join('; ')+(+$('#fmin').value?`; at least ${$('#fmin').value} days`:'')||'none';
+$('#cap').onclick=()=>{const t=$('#note').value.trim();if(!t)return;const l=Lab.store.get('pi:insights',[]);l.unshift({t,ds:$('#ds').value,f:active(),n:cs.length,d:PI.measures['Average cycle time (days)'](cs)});Lab.store.set('pi:insights',l.slice(0,20));$('#note').value='';insights()};
+/* outlier: group mean outside the case-weighted mean of group means +/- 2 weighted standard deviations */
+$('#auto').onclick=()=>{const out=[];['Site','Segment or crew','Activity','Variant'].forEach(d=>{const g=[...PI.group(cs,dims[d])].map(([k,x])=>[k,PI.mean(x.map(c=>c.days)),x.length]),n=g.reduce((s,r)=>s+r[2],0),m=g.reduce((s,r)=>s+r[1]*r[2],0)/n,sd=Math.sqrt(g.reduce((s,r)=>s+r[2]*(r[1]-m)**2,0)/n);g.forEach(r=>{if(Math.abs(r[1]-m)>2*sd)out.push([d,r[0],F(r[1]),F(m),r[2]])})});
+ $('#ins').innerHTML=out.length?PI.table(['Attribute','Outlier','Avg days','Weighted mean','Cases'],out.slice(0,20))+'<p class="sr">Rule: more than 2 weighted standard deviations from the weighted mean. Check the case count before acting.</p>':'<p>No outliers in this scope.</p>'};
+$('#ds').onchange=reset;['fa','fc','fx','f1','f2','fmin'].forEach(i=>$('#'+i).onchange=draw);['wm','wd','wv','wt'].forEach(i=>$('#'+i).onchange=()=>$('#preview').innerHTML=render(spec(),cs));
+$('#paths').oninput=map;$('#clear').onclick=reset;$('#add').onclick=()=>{widgets.push(spec());Lab.store.set('pi:widgets',widgets);dash()};
+reset();insights();
+const base=PI.load('billing');
+Lab.mission($('#mission'),'pi-analysis',[
+{q:'Order to cash: how many cases have "Change price"?',a:base.filter(c=>PI.has(c,'Change price')).length,why:'Price changes after approval are the main rework loop.'},
+{q:'Average cycle time (days) for Industrial customer? (one decimal)',a:+PI.mean(base.filter(c=>c.attr.segment==='Industrial customer').map(c=>c.days)).toFixed(1),tol:.06,why:'Payment terms dominate this cycle.'},
+{q:'How many distinct variants does order to cash have?',a:Mine.variants(base).length,why:'Each variant is a different way the work really happens.'}]);
+</script></body></html>

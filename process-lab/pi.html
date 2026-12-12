@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Intelligence · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="assets/lab.css"></head>
+<body><main><div class="card"><h2>Learn it in this order</h2><div class="grid" id="g"></div></div>
+<div class="card"><h2>Every documented feature</h2><p id="sum"></p><div class="fields"><label class="f">Search<input type="text" id="s" placeholder="root cause, connector, SIGNAL…"></label><label class="f">Area<select id="a"></select></label><label class="f">Practice<select id="p"><option>All</option><option>Can practise here</option><option>Not practised here</option></select></label></div><div class="bar"><button class="btn" id="dl">Download as CSV</button><span id="n" role="status"></span></div><div id="t"></div>
+<p class="note">Summarised in our own words from SAP Help Portal guides generated 3 December 2026, the Feature Scope Description dated 4 November 2026 and the What's New list. The business content and SIGNAL references were read only to page 80. What your licence includes is defined by SAP's Feature Scope Description and your contract, not by this page. SAP and SAP Signavio are trademarks of SAP SE. This page is independent of SAP.</p></div></main>
+<script src="assets/lab.js"></script><script src="assets/pi-data.js"></script><script>
+const $=Lab.$,E=Lab.esc;
+Lab.shell('Process Intelligence','SAP Signavio Process Intelligence, feature by feature, with practice on OmniVerse Energy data','');
+const P={pl:['Data Pipeline Builder','pi-pipeline','Turn source tables into an event log'],an:['Dashboard Workbench','pi-analysis','Filters, widgets, variants and insights'],fl:['Process Flow and Indicators','pi-flow','The ready-made view and its recommendations'],sg:['SIGNAL Practice','pi-signal','Query the event log'],at:['Process Atoms','pi-atoms','Rules and conformance'],rc:['Root Cause Analysis','pi-rootcause','Which groups drive the metric'],vc:['Value Cases','pi-value','Put money on an improvement'],wf:['Analysis Workflows','pi-workflow','Alert and act'],mine:['Investigation walkthrough','walkthrough','Who caused the delays?'],net:['Process Network Analysis','network','How processes connect']};
+$('#g').innerHTML=['pl','an','fl','sg','at','rc','vc','wf'].map((k,i)=>`<a class="card tile" href="apps/${P[k][1]}.html"><h3>${i+1}. ${P[k][0]}</h3><p>${P[k][2]}</p></a>`).join('');
+const why={T:'Needs a live tenant or source system',B:'Practice not built yet',L:'Reference fact to read',A:'AI service, not simulated',D:'Needs external peer data'};
+const key=r=>r[4].replace('~',''),status=r=>P[key(r)]?(r[4].endsWith('~')?'Practise in part':'Practise')+': '+P[key(r)][0]:why[r[4]];
+const can=window.PIF.filter(r=>P[key(r)]),part=can.filter(r=>r[4].endsWith('~')).length;
+$('#sum').textContent=`${window.PIF.length} features. ${can.length-part} can be practised here, ${part} in part, ${window.PIF.length-can.length} are listed with the reason they are not.`;
+$('#a').innerHTML=['All areas',...new Set(window.PIF.map(r=>r[0]))].map(x=>`<option>${E(x)}</option>`).join('');
+let rows;
+function draw(){const s=$('#s').value.trim().toLowerCase(),a=$('#a').value,p=$('#p').value;rows=window.PIF.filter(r=>(a==='All areas'||r[0]===a)&&(p==='All'||(p==='Can practise here')===!!P[key(r)])&&(!s||r.slice(0,4).join(' ').toLowerCase().includes(s)));
+ $('#n').textContent=rows.length+' shown';$('#t').innerHTML=`<div class="scroll"><table><tr><th>Feature</th><th>What it does</th><th>Practice</th><th>Source</th></tr>${rows.map(r=>`<tr><td><b>${E(r[1])}</b><br><span class="sr">${E(r[0])}</span></td><td>${E(r[2])}</td><td>${P[key(r)]?`<a href="apps/${P[key(r)][1]}.html">${E(status(r))}</a>`:E(status(r))}</td><td class="sr">${E(r[3])}</td></tr>`).join('')}</table></div>`}
+['s','a','p'].forEach(i=>$('#'+i).oninput=draw);
+$('#dl').onclick=()=>Lab.download('signavio-process-intelligence-features.csv',[['area','feature','what it does','source','practice'],...rows.map(r=>[...r.slice(0,4),status(r)])].map(x=>x.map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');
+draw();
+</script></body></html>
