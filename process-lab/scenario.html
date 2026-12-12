@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scenario · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="assets/lab.css"></head>
+<body><main><div class="card"><div class="fields"><label class="f">Sector<select id="s"></select></label><label class="f">APQC process area<select id="c"></select></label></div><h2 id="h"></h2><p id="b"></p><p class="note" id="ap"></p><p><button class="btn pri" id="dl">Download the event log (CSV)</button></p></div>
+<div class="card"><h2>Designed process</h2><ol id="steps"></ol></div>
+<div class="card"><h2>What the log shows</h2><div id="out"></div></div>
+<div class="card" id="mission"></div></main>
+<script src="assets/apqc.js"></script><script src="assets/labs.js"></script><script src="assets/lab.js"></script><script src="assets/mining.js"></script><script src="assets/scen.js"></script><script>
+const $=Lab.$,E=Lab.esc,F=Lab.fmt,q=new URLSearchParams(location.search);
+const L=LABS.find(x=>x.id===q.get('lab'))||LABS[0],i=Math.min(Math.max(parseInt(q.get('c'))||0,0),Scen.categories.length-1);
+Lab.shell(Scen.categories[i].name,'Sector and APQC scenario','',L);
+$('#s').innerHTML=LABS.map(l=>`<option value="${l.id}"${l===L?' selected':''}>${E(l.sector)}</option>`).join('');
+$('#c').innerHTML=Scen.categories.map((c,k)=>`<option value="${k}"${k===i?' selected':''}>${k+1}.0 ${E(c.name)}</option>`).join('');
+$('#s').onchange=$('#c').onchange=()=>location.search=`?lab=${$('#s').value}&c=${$('#c').value}`;
+const sc=Scen.build(L.id,i),A=Scen.answers(sc),cs=Mine.cases(sc.log),V=Mine.variants(cs);
+const g=APQC.l2.find(x=>x[1]===sc.apqc),l1=APQC.l1[i];
+$('#h').textContent=`${L.company} ${L.sector}: ${sc.name}`;
+$('#b').textContent=`Cases are taking longer than the ${sc.terms.cust} will accept. You have ${A.cases} synthetic cases from ${sc.sites.join(', ')}. Find where the time goes, how often the design is followed, and what to change first.`;
+$('#ap').textContent=`APQC PCF 8.0: ${l1[1]} ${l1[2]} › ${g[1]} ${g[2]} (PCF ID ${g[0]}). Mapping is ours.`;
+$('#dl').onclick=()=>Lab.download(`${L.id}-${sc.apqc}-event-log.csv`,Scen.csv(sc),'text/csv');
+$('#steps').innerHTML=sc.steps.map(s=>`<li>${E(s)}</li>`).join('');
+const tb=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${E(x)}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${E(y)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+$('#out').innerHTML=`<h3>Variants</h3>`+tb(['Path','Cases','Share %'],V.slice(0,6).map(v=>[v.key,v.n,F(v.share)]))+`<h3>Waiting before each step</h3>`+tb(['Step','Average hours','Times'],A.waits.map(w=>[w[0],F(w[1]),w[2]]))+`<h3>Cycle time by site</h3>`+tb(['Site','Average days','Cases'],A.sites.map(w=>[w[0],F(w[1],2),w[2]]))+`<p>Average cycle time: <b>${F(A.cycle,2)} days</b></p>`;
+const opts=[...sc.steps].sort();
+Lab.mission($('#mission'),`sc:${L.id}:${i}`,[
+{q:'Which step has the longest average wait?',a:A.bottleneck,options:opts,why:'This is the constraint to work on first.'},
+{q:'What share of cases (%) follow the designed path exactly?',a:A.conformance,tol:.6,why:'Everything else is rework or a skipped step.'},
+{q:'Which site has the longest average cycle time?',a:A.slowest,options:[...sc.sites],why:'Compare how that site runs the constraint.'},
+{q:'What share of cases (%) repeat a step?',a:A.rework,tol:.6,hint:'Add the shares of the paths where a step appears twice.',why:'Rework adds time and hides the true demand.'},
+{q:`If the wait before the constraint were halved, what would the average cycle time be, in days? (cycle time − half of that step's average wait × times ÷ cases ÷ 24)`,a:A.halved,tol:.06,why:'A first estimate only: it ignores knock-on queue effects.'}]);
+</script></body></html>

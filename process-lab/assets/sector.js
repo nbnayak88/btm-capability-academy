@@ -1,0 +1,4 @@
+const L=LABS.find(x=>x.id===document.body.dataset.lab),E=Lab.esc;
+Lab.shell(`${L.company} ${L.sector} Process Lab`,'13 APQC scenarios','../',L);
+document.querySelector('header.top p').textContent='13 APQC process scenarios with synthetic event logs';
+document.querySelector('main').innerHTML=`<div class="card"><h2>Your brief</h2><p>You are the business analyst at ${E(L.company)} ${E(L.sector)}. Pick a process area, mine its log and answer the five checked questions. ${L.id==='energy'?'':'The deeper modelling tools and the process dictionary are built for Energy only, so far.'}</p></div><div class="grid">${Scen.categories.map((c,i)=>{const s=Lab.store.get(`s:sc:${L.id}:${i}`,null);return`<a class="card tile" href="../scenario.html?lab=${L.id}&c=${i}"><h2>${i+1}.0 ${E(c.name)}</h2><p>APQC process group ${c.apqc}</p><span class="tag">${s?s[0]+' of '+s[1]+' solved':'Not started'}</span></a>`}).join('')}</div>`;
