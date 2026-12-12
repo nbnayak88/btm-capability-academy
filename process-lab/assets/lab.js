@@ -4,12 +4,12 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('plab:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('plab:'+k,JSON.stringify(v))}catch(e){}}};
 const fmt=(n,d=1)=>Number(n).toLocaleString('en-IN',{maximumFractionDigits:d});
-function shell(title,sub,base='../'){
+function shell(title,sub,base='../',lab={id:'energy',sector:'Energy',company:'OmniVerse'}){
   const h=document.createElement('header');h.className='top';
-  h.innerHTML=`<img src="${base}assets/sla-logo.png" alt="SuccessLabs Academy"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div><nav><a href="${base}index.html">Lab home</a><a href="${base}catalog.html">Catalog</a><a href="${base}../index.html">Transformation Hub</a></nav>`;
+  h.innerHTML=`<img src="${base}assets/sla-logo.png" alt="SuccessLabs Academy"><div><h1>${esc(title)}</h1><p><b>${esc(lab.company)} ${esc(lab.sector)} Process Lab</b> · ${esc(sub)}</p></div><nav><a href="${base}${lab.id}/index.html">${esc(lab.sector)} lab home</a><a href="${base}index.html">All 11 labs</a><a href="${base}catalog.html">Catalog</a><a href="${base}../index.html">Transformation Hub</a></nav>`;
   document.body.prepend(h);
   const f=document.createElement('footer');
-  f.innerHTML=`SuccessLabs Academy learning prototype. OmniVerse Energy Ltd. is fictional and all data is synthetic. Independent of SAP and other vendors; product names belong to their owners and no vendor screens are reproduced. ${window.APQC?'<br>'+esc(APQC.notice):''}`;
+  f.innerHTML=`SuccessLabs Academy learning prototype. ${esc(lab.company)} ${esc(lab.sector)} is a fictional enterprise and all data is synthetic. Independent of SAP and other vendors; product names belong to their owners and no vendor screens are reproduced. ${window.APQC?'<br>'+esc(APQC.notice):''}`;
   document.body.append(f);
 }
 /* qs: [{q, a (string|number), tol, options, why}] */
