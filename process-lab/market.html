@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Best of the Market · Process Lab · SuccessLabs Academy</title><link rel="stylesheet" href="assets/lab.css"></head>
+<body><main><div class="card"><h2>What to borrow, and how it compares with SAP Signavio</h2><p id="sum"></p><p><a class="btn pri" href="practice.html?set=market">Open the practice exercises</a></p><div class="fields"><label class="f">Vendor<select id="v"></select></label><label class="f">Search<input type="text" id="s" placeholder="task mining, prediction, agent…"></label></div><p id="n" role="status"></p><div id="t"></div>
+<p class="note">A selection of features worth borrowing, not a full list of any vendor's product. Summaries are in our own words from the linked pages, read as search results on 12 December 2026; vendor pages describe their own products. "None found" refers only to our Process Intelligence inventory and SAP material gathered so far, not to Signavio as a whole. The other nine vendors' Gartner positions were not all confirmed. Product names belong to their owners. SuccessLabs Academy is independent of all of them.</p></div></main>
+<script src="assets/lab.js"></script><script src="assets/market-data.js"></script><script>
+const $=Lab.$,E=Lab.esc;
+Lab.shell('Best of the Market','Features from other process intelligence tools, each with practice on OmniVerse Energy data','');
+const vs=[...new Set(MK.map(r=>r[0]))],done=Lab.store.get('mkt:done',{});
+$('#v').innerHTML=['All vendors',...vs].map(x=>`<option>${E(x)}</option>`).join('');
+$('#sum').textContent=`${MK.length} features from ${vs.length} vendors. You have passed ${MK.filter(r=>done[r[0]+': '+r[1]]).length}.`;
+function draw(){const v=$('#v').value,s=$('#s').value.trim().toLowerCase(),rows=MK.filter(r=>(v==='All vendors'||r[0]===v)&&(!s||r.join(' ').toLowerCase().includes(s)));
+ $('#n').textContent=rows.length+' shown';
+ $('#t').innerHTML=`<div class="scroll"><table><tr><th>Feature</th><th>What it does</th><th>Compared with SAP Signavio</th><th>Practice</th></tr>${rows.map(r=>`<tr><td><b>${E(r[1])}</b><br><span class="sr">${E(r[0])} · ${E(r[3])}</span></td><td>${E(r[2])}<br><a class="sr" href="${E(r[4])}" target="_blank" rel="noopener">Source</a></td><td>${E(r[5])}</td><td><a href="practice.html?set=market#f${MK.indexOf(r)}">${done[r[0]+': '+r[1]]?'Passed':'Practise'}</a></td></tr>`).join('')}</table></div>`}
+$('#v').oninput=$('#s').oninput=draw;draw();
+</script></body></html>
