@@ -49,7 +49,7 @@ Title banner, eight numbered boxes in two columns, key terms table, one practica
 | Wk | Saturday | Note |
 |---|---|---|
 | 1 | 2027-01-02 | BTM01 Origin Story: The Process Nobody Owned |
-| 2 | 2027-01-09 | BTM02 Origin Story: The incident that started it: one story, one Decision Card |
+| 2 | 2027-01-09 | BTM02 Origin Story: The System Nobody Knew Was Critical |
 | 3 | 2027-01-16 | BTM03 Origin Story: Process Redesigned, the Handoff Lost the Case |
 | 4 | 2027-01-23 | BTM04 Origin Story: Training Completed, Way of Working Unchanged |
 | 5 | 2027-01-30 | BTM05 Origin Story: Benefit Reported, but the Baseline Had Moved |
