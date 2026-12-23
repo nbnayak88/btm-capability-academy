@@ -48,11 +48,11 @@ Title banner, eight numbered boxes in two columns, key terms table, one practica
 
 | Wk | Saturday | Note |
 |---|---|---|
-| 1 | 2027-01-02 | BTM01 Origin Story: The incident that started it: one story, one Decision Card |
+| 1 | 2027-01-02 | BTM01 Origin Story: The Process Nobody Owned |
 | 2 | 2027-01-09 | BTM02 Origin Story: The incident that started it: one story, one Decision Card |
-| 3 | 2027-01-16 | BTM03 Origin Story: The incident that started it: one story, one Decision Card |
-| 4 | 2027-01-23 | BTM04 Origin Story: The incident that started it: one story, one Decision Card |
-| 5 | 2027-01-30 | BTM05 Origin Story: The incident that started it: one story, one Decision Card |
+| 3 | 2027-01-16 | BTM03 Origin Story: Process Redesigned, the Handoff Lost the Case |
+| 4 | 2027-01-23 | BTM04 Origin Story: Training Completed, Way of Working Unchanged |
+| 5 | 2027-01-30 | BTM05 Origin Story: Benefit Reported, but the Baseline Had Moved |
 | 6 | 2027-02-06 | BTM06 Origin Story: The incident that started it: one story, one Decision Card |
 | 7 | 2027-02-13 | BTM07 Origin Story: The incident that started it: one story, one Decision Card |
 | 8 | 2027-02-20 | BTM08 Origin Story: The incident that started it: one story, one Decision Card |
